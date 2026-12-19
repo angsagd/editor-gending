@@ -86,7 +86,13 @@ Folder `web/` bisa diunggah apa adanya ke hosting statis mana pun (GitHub Pages,
 
 - Seluruh isi `web/` ikut terunggah, termasuk `assets/glyph/` dan `assets/audio/`.
 - Situs disajikan lewat **HTTPS**, supaya dialog simpan berkas di Chrome/Edge berfungsi, dan aplikasi bisa dipasang sebagai PWA.
-- Folder `download/` berisi installer desktop (±560 MB untuk 5 berkas) dan `latest.json` yang dibaca menu **Download**. Bila hosting membatasi ukuran berkas, unggah installer ke tempat lain (mis. GitHub Releases), lalu buat ulang `latest.json` dengan `node scripts/publish-web.js --base https://alamat-unduhan/` dari folder `desktop/`.
+- Unggah `download/latest.json`; berkas ini dibaca menu **Download**.
+  - Installer desktop di-hosting di [GitHub Releases](https://github.com/angsagd/editor-gending/releases), dan `latest.json` sudah menunjuk ke sana. Jadi **hanya `latest.json` yang perlu diunggah**, bukan installernya (±560 MB).
+  - Untuk rilis baru:
+    1. Buat rilis GitHub dengan tag baru, misalnya `v1.1.0`.
+    2. Dari folder `desktop/`, jalankan `node scripts/publish-web.js --base https://github.com/angsagd/editor-gending/releases/download/v1.1.0/`.
+    3. Unggah `latest.json` yang baru.
+  - Bila installer ingin disajikan dari hosting sendiri, jalankan `npm run publish-web` tanpa `--base`. Perintah ini menyalin installer ke `download/`, lalu installer harus ikut diunggah.
 - Setelah mengganti glyph, suara, atau ikon, naikkan `VERSION` di `sw.js` agar pengguna PWA mendapat aset baru.
 
 Berkas `jalankan.bat`, `jalankan.command`, `README.md`, dan `MENJALANKAN.md` tidak dibutuhkan di hosting dan boleh tidak diunggah.

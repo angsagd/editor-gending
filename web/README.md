@@ -57,7 +57,7 @@ Aplikasi ini tersedia dalam tiga bentuk dengan isi editor yang sama:
 - PWA terpasang di Chrome/Edge juga bisa dipilih untuk membuka berkas `.gnd` langsung dari sistem operasi.
 - Pemasangan PWA dan service worker hanya aktif di HTTPS atau `localhost`.
 
-**Menu Download** membaca `download/latest.json` untuk menampilkan installer desktop beserta ukurannya, dan menandai installer yang cocok dengan sistem operasi pengguna. Bila berkas itu tidak ada, setiap baris bertuliskan "belum tersedia". Isi `download/` tidak pernah di-cache service worker.
+**Menu Download** membaca `download/latest.json` untuk menampilkan installer desktop beserta ukurannya, dan menandai installer yang cocok dengan sistem operasi pengguna. Alamat unduhannya mengarah ke [rilis GitHub](https://github.com/angsagd/editor-gending/releases) lewat kolom `base` di berkas itu. Bila berkas itu tidak ada, setiap baris bertuliskan "belum tersedia". Isi `download/` tidak pernah di-cache service worker.
 
 **Versi desktop** dibuat dengan Electron dari folder `web/` yang sama. Kode dan cara build-nya ada di folder `desktop/` (tidak disertakan di repositori). Di versi desktop, menu Download dan service worker tidak dipakai, dan berkas `.gnd` bisa dibuka dengan klik dua kali.
 

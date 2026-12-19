@@ -2,6 +2,10 @@
 
 Versi web dari *Editor Notasi Gending Bali* (`editorNotasiGendingBali.exe`). Dibuat ulang dengan HTML, CSS, dan JS biasa, tanpa build step.
 
+- Situs: https://gending.bakpasir.web.id/
+- Lisensi: [MIT](../LICENSE)
+- Ringkasan proyek dan hasil reverse engineering aplikasi asli: [README utama](../README.md)
+
 ## Asal-usul dan penyesuaian teori
 
 Versi web ini dibuat ulang (*re-create*) oleh Gde Sastrawangsa pada tahun 2026. Sumbernya adalah aplikasi desktop Windows yang disusun pada tahun 2014 oleh I Made Gede Yudiyana untuk skripsi di ITB STIKOM Bali.

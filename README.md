@@ -1,6 +1,32 @@
-# Reverse Engineering — `Release/` (GND Bali)
+# GND Bali — Editor Notasi Gending Bali
 
-## 1. Ringkasan
+Editor notasi gending Bali untuk menulis, mendengarkan, menyimpan, mencetak, dan mengekspor notasi laras **Pelog**, **Slendro**, dan **Gambangan**. Versi web ini dibuat ulang (*re-create*) oleh Gde Sastrawangsa pada tahun 2026. Sumbernya adalah aplikasi desktop Windows yang disusun pada tahun 2014 oleh I Made Gede Yudiyana untuk skripsi di ITB STIKOM Bali.
+
+**Coba langsung:** https://gending.bakpasir.web.id/
+
+Aplikasi ini bisa dipakai di browser, dipasang sebagai aplikasi (PWA) yang tetap jalan tanpa internet, atau diunduh sebagai aplikasi desktop untuk Windows, macOS, dan Ubuntu/Linux. Untuk memasang atau mengunduh, buka menu **Download** di aplikasinya.
+
+## Dokumentasi
+
+| Dokumen | Isi |
+|---|---|
+| [web/README.md](web/README.md) | Fitur, asal-usul dan penyesuaian teori, perbedaan dengan aplikasi asli, PWA dan menu Download, format berkas, hasil pengujian |
+| [web/MENJALANKAN.md](web/MENJALANKAN.md) | Cara menjalankan di komputer sendiri, browser yang didukung, akses dari tablet/HP, memasang di hosting, dan mengatasi masalah |
+| [Reverse engineering](#reverse-engineering-aplikasi-asli) (di bawah) | Analisis aplikasi desktop asli: isi installer, arsitektur, format notasi dan berkas `.gnd`, audio, glyph, bug, dan verifikasi teori |
+
+Isi repositori:
+- `web/`: seluruh aplikasi (HTML, CSS, JS, glyph, dan sampel suara). Tidak perlu build; cukup disajikan lewat server HTTP statis.
+- `web/download/`: tempat installer desktop dan `latest.json` saat di-hosting. Folder ini sengaja kosong di repositori.
+
+## Lisensi
+
+Kode versi web ini dirilis dengan [lisensi MIT](LICENSE) © 2026 Gde Sastrawangsa. Kode boleh dipakai, diubah, dan disebarkan ulang, termasuk untuk keperluan komersial, asalkan pemberitahuan hak cipta dan teks lisensinya tetap disertakan. Perangkat lunak ini disediakan apa adanya, tanpa jaminan.
+
+Aplikasi desktop asli (2014) adalah karya I Made Gede Yudiyana. Sampel suara gamelan dan bentuk aksara nada di `web/assets/` berasal dari aplikasi asli tersebut: sebagian dikompres, diperbesar, atau ditala ulang. Lisensi MIT di atas berlaku untuk karya re-create ini.
+
+## Reverse engineering aplikasi asli
+
+### 1. Ringkasan
 
 | Item | Temuan |
 |---|---|
@@ -13,15 +39,15 @@
 
 Temuan terpenting: **MSI ikut membawa source code C# lengkap** (`.cs`, `.csproj`, `.resx`, `.pdb`). String unik di `editorNotasiGendingBali.exe` cocok dengan source tersebut, jadi tidak perlu dekompilasi IL.
 
-## 2. Isi file `Release/`
+### 2. Isi file `Release/`
 
-### `setup.exe` (418 KB)
+#### `setup.exe` (418 KB)
 Bootstrapper standar Visual Studio (`vsbootstrapper`). Ia hanya:
 1. Mengecek registry `HKLM\Software\Microsoft\NET Framework Setup\NDP\v4\Client`.
 2. Kalau belum ada, mengunduh/memasang *.NET Framework 4 Client Profile*.
 3. Menjalankan `msiexec` untuk `GND Bali.msi`.
 
-### `GND Bali.msi` (161 MB)
+#### `GND Bali.msi` (161 MB)
 - `UpgradeCode {D4485CD1-95F3-4E3B-B707-3812CB314E03}`, `ProductCode {36A6B2E9-B314-4AC5-B1E3-92F1687ED2E1}`
 - Satu CAB tertanam (112 file, kompresi MSZIP).
 - Shortcut “GND Bali” dipasang di Desktop, Start Menu, dan folder instalasi.
@@ -43,7 +69,7 @@ extracted/
 
 `Resources/` tidak ada di MSI. Gambar-gambar ini saya ekstrak dari blob `.resources` di dalam `.exe`: glyph aksara, garis, gantungan, dan skin UI.
 
-## 3. Arsitektur aplikasi
+### 3. Arsitektur aplikasi
 
 Satu form saja (`editorUtama`), tanpa model data terpisah. Seluruh state disimpan di **`TextBox` tersembunyi `textEditor`** sebagai string kode notasi. Tiap notasi digambar sebagai `PictureBox` yang ditaruh di `panelNotasi`, dan `Name` PictureBox itu berisi kode notasinya.
 
@@ -52,7 +78,7 @@ Fitur menu:
 - **Pengaturan**: Laras (Pelog/Slendro), Instrumen (Gangsa/Jublag), Suara tombol, Tempo (Naik/Turun/Standar)
 - **Bantuan**: membuka file CHM
 
-## 4. Format kode notasi
+### 4. Format kode notasi
 
 Tiap notasi adalah token yang dipisah spasi:
 
@@ -76,7 +102,7 @@ Tabel durasi (`listDurasi`), dengan 1 ketukan = 100 px:
 
 Validasi saat input: jumlah durasi dalam satu ketukan tidak boleh melewati batas ketukan (`(posisi + durasi) % 100 == 0 || < 100`). Garis atas (pembagi ketukan) dan gantungan digambar otomatis dari posisi itu.
 
-## 5. Format berkas `.gnd`
+### 5. Format berkas `.gnd`
 
 Teks polos, satu baris, tiga field dipisah `;`:
 
@@ -97,7 +123,7 @@ Validasi saat dibuka (`prosesBukaBerkas`):
 
 Catatan: karakter `;` di judul akan merusak file karena tidak di-escape.
 
-## 6. Audio
+### 6. Audio
 
 - Diputar dengan `System.Media.SoundPlayer` dari path relatif `"{GANGSA|JUBLAG}/{PELOG|SLENDRO}/{N}/{N}{oktaf}.wav"`. Akibatnya aplikasi harus dijalankan dengan working directory di folder instalasi.
 - Semua WAV: IEEE float 32-bit, stereo, 44.1 kHz, 6 detik (~2 MB per file).
@@ -113,12 +139,12 @@ Analisis nada dasar (FFT) menunjukkan sampel ini **disetel ke 12-TET Barat (A=44
 \* Pada Pelog, `dAng` di oktaf yang sama justru satu oktaf **di bawah** `dIng`. Kemungkinan ini kekeliruan pemetaan sampel.
 Ada anomali lain: `PELOG/U/U5.wav` terukur ~2488 Hz, padahal seharusnya ~3322 Hz. Di Jublag, pitch file yang sama tidak terdeteksi wajar.
 
-## 7. Glyph aksara
+### 7. Glyph aksara
 
 `Resources/{dang,ding,dong,deng,dung}{B2,B1,,A1,A2}.png` adalah aksara notasi Bali (ᬤᬂ dst.). Titik di bawah atau di atas menandai oktaf. Varian berakhiran `p` (mis. `dangp.png`) adalah versi “sedang diputar” (highlight). Pemetaan oktaf ke file: 1→`B1`, 2→`B2`, 3→tanpa akhiran, 4→`A1`, 5→`A2`.
 Pemetaan bawahnya terbalik secara visual: `B1` punya 1 titik, `B2` punya 2 titik. Akibatnya oktaf terendah (1) justru tampil dengan 1 titik. Versi web ([web/](web/)) memperbaiki ini.
 
-## 8. Bug / kelemahan yang terlihat
+### 8. Bug / kelemahan yang terlihat
 
 1. Path WAV relatif ke working directory, bukan ke lokasi `.exe`.
 2. Semua `catch` menelan exception tanpa log (mis. `lansungSimpanBerkas`).
@@ -131,14 +157,14 @@ Pemetaan bawahnya terbalik secara visual: `B1` punya 1 titik, `B2` punya 2 titik
 9. Pemutaran menambahkan 200 ms di setiap notasi (`addInterval`), sehingga tempo tidak akurat.
 10. `SoundPlayer` hanya bisa membunyikan satu suara, sehingga nada sebelumnya terpotong mendadak.
 
-## 9. Cara mereproduksi ekstraksi
+### 9. Cara mereproduksi ekstraksi
 
 Script yang dipakai (Python + `olefile`, CAB diekstrak dengan `bsdtar` bawaan macOS):
 - Decode nama stream MSI (base-64 MSI) → baca `_StringPool` dan `_StringData` → baca tabel `File`, `Component`, `Directory`.
 - Ekstrak stream CAB → `tar -xf` → ganti nama tiap file dari *File key* ke nama asli dan pindahkan ke direktorinya.
 - Baca blob `.resources` (magic `0xBEEFCACE`) di `.exe` → potong PNG/ICO per nama resource.
 
-## 9. Verifikasi teori terhadap referensi
+### 9. Verifikasi teori terhadap referensi
 
 Sumber yang dipakai:
 - **[Bantuan]** berkas bantuan aplikasi (`help/*.chm`), halaman "Pengenalan Notasi Gending Bali" dan "Cara membuat notasi".
@@ -162,7 +188,7 @@ Sumber yang dipakai:
 | Rentang instrumen | 5 oktaf untuk gangsa dan jublag | Gangsa 10 bilah, 2 oktaf; jublag 1 oktaf, 5 bilah [Wiki] | ⚠️ Melebihi rentang instrumen asli |
 | Gantungan | busur di bawah N nada | Tidak dibahas di sumber yang ditemukan | ❓ Belum terverifikasi |
 
-### 9.1 Perubahan versi web setelah verifikasi
+#### 9.1 Perubahan versi web setelah verifikasi
 
 Atas permintaan pengguna, versi web kini mengikuti sumber akademik, bukan teori di bantuan versi C#.
 Sumber tambahan:

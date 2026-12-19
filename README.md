@@ -52,7 +52,7 @@ Bootstrapper standar Visual Studio (`vsbootstrapper`). Ia hanya:
 - Satu CAB tertanam (112 file, kompresi MSZIP).
 - Shortcut “GND Bali” dipasang di Desktop, Start Menu, dan folder instalasi.
 
-Hasil ekstraksi (struktur folder sama dengan hasil instalasi) ada di [`extracted/`](extracted/):
+Hasil ekstraksi (struktur folder sama dengan hasil instalasi) ada di folder `extracted/` (tidak disertakan di repositori):
 
 ```
 extracted/

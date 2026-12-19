@@ -59,7 +59,7 @@ Aplikasi ini tersedia dalam tiga bentuk dengan isi editor yang sama:
 
 **Menu Download** membaca `download/latest.json` untuk menampilkan installer desktop beserta ukurannya, dan menandai installer yang cocok dengan sistem operasi pengguna. Bila berkas itu tidak ada, setiap baris bertuliskan "belum tersedia". Isi `download/` tidak pernah di-cache service worker.
 
-**Versi desktop** dibuat dengan Electron dari folder `web/` yang sama. Kode dan cara build-nya ada di [`../desktop/`](../desktop/README.md). Di versi desktop, menu Download dan service worker tidak dipakai, dan berkas `.gnd` bisa dibuka dengan klik dua kali.
+**Versi desktop** dibuat dengan Electron dari folder `web/` yang sama. Kode dan cara build-nya ada di folder `desktop/` (tidak disertakan di repositori). Di versi desktop, menu Download dan service worker tidak dipakai, dan berkas `.gnd` bisa dibuka dengan klik dua kali.
 
 Ikon aplikasi (aksara ᬕ di kotak emas, sama dengan logo di kepala halaman) ada di `assets/icons/`. Ikon itu dibuat dari font Noto Serif Balinese; sumber 1024 px-nya ada di `re-tools/app-icon-1024.png`.
 

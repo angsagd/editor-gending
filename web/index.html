@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GND Bali — Editor Notasi Gending Bali</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c2230">
+<meta name="description" content="Editor notasi gending Bali: tulis, dengarkan, simpan, cetak, dan ekspor notasi Pelog, Slendro, dan Gambangan.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GND Bali">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">ᬕ</span>
+    <div>
+      <div class="brand-name">GND Bali</div>
+      <div class="brand-sub">Editor Notasi Gending Bali</div>
+    </div>
+  </div>
+  <nav class="menu">
+    <button data-act="new" title="Berkas baru (Ctrl+Alt+N)">Baru</button>
+    <button data-act="open" title="Buka berkas .gnd (Ctrl+O)">Buka</button>
+    <button data-act="save" title="Simpan (Ctrl+S)">Simpan</button>
+    <button data-act="saveas" title="Simpan sebagai (Ctrl+Shift+S)">Simpan Sebagai</button>
+    <span class="sep"></span>
+    <button data-act="png" title="Ekspor gambar PNG">Ekspor PNG</button>
+    <button data-act="print" title="Cetak notasi (Ctrl+P)">Cetak</button>
+    <span class="sep"></span>
+    <button data-act="undo" title="Batalkan (Ctrl+Z)">↶</button>
+    <button data-act="redo" title="Ulangi (Ctrl+Shift+Z)">↷</button>
+    <button data-act="help" title="Bantuan (?)">Bantuan</button>
+    <button data-act="about" title="Tentang aplikasi ini">Tentang</button>
+    <button data-act="download" id="downloadMenu" title="Pasang aplikasi atau unduh versi desktop">Download</button>
+  </nav>
+  <div class="filename" id="fileName">Tanpa judul.gnd</div>
+</header>
+
+<main class="workspace">
+  <section class="sheet-wrap" id="sheetWrap">
+    <div class="sheet" id="sheet"></div>
+    <div class="notif" id="notif" role="status" aria-live="polite"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="group">
+      <label class="glabel" for="title">Judul Gending</label>
+      <input id="title" type="text" maxlength="60" placeholder="mis. Tabuh Telu" autocomplete="off">
+    </div>
+
+    <div class="group">
+      <div class="glabel">Notasi <span class="hint" id="modeHint"></span></div>
+      <div class="pad" id="pad">
+        <button data-n="i"><kbd class="key"></kbd><img alt="ding"><span>ding</span></button>
+        <button data-n="o"><kbd class="key"></kbd><img alt="dong"><span>dong</span></button>
+        <button data-n="e"><kbd class="key"></kbd><img alt="deng"><span>deng</span></button>
+        <button data-n="w" class="pemero" hidden><kbd class="key"></kbd><img alt="deung"><span>deung</span></button>
+        <button data-n="u"><kbd class="key"></kbd><img alt="dung"><span>dung</span></button>
+        <button data-n="a"><kbd class="key"></kbd><img alt="dang"><span>dang</span></button>
+        <button data-n="y" class="pemero" hidden><kbd class="key"></kbd><img alt="daing"><span>daing</span></button>
+        <button data-n="s"><kbd class="key"></kbd><img alt="spasi"><span>spasi</span></button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="glabel">Oktaf <span class="hint">&uarr; &darr;</span></div>
+      <div class="seg seg-inline" id="octave">
+        <button data-o="2" title="Oktaf rendah (pengangkep ageng): titik di bawah">Rendah</button>
+        <button data-o="3" title="Oktaf sedang (tengah): tanpa tanda">Sedang</button>
+        <button data-o="4" title="Oktaf tinggi (pengangkep alit): titik di atas">Tinggi</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="glabel">Durasi (ketukan) <span class="hint">tombol 1–8</span></div>
+      <div class="seg seg-4" id="duration">
+        <button data-d="0">¼</button>
+        <button data-d="1">½</button>
+        <button data-d="2">¾</button>
+        <button data-d="3">1</button>
+        <button data-d="4">1½</button>
+        <button data-d="5">2</button>
+        <button data-d="6">3</button>
+        <button data-d="7">4</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="glabel">Gantungan Bawah <span class="hint">l</span></div>
+      <div class="row">
+        <label class="switch"><input type="checkbox" id="gOn"><span>Pasang</span></label>
+        <div class="seg seg-inline" id="gCount">
+          <button data-g="1">1</button>
+          <button data-g="2">2</button>
+          <button data-g="3">3</button>
+          <button data-g="4">4</button>
+        </div>
+      </div>
+      <p class="note">Garis lengkung (ligatura) yang menyambung notasi baru dengan N notasi sebelumnya. Nada-nadanya dibunyikan bersambung (legato).</p>
+    </div>
+
+    <div class="group">
+      <div class="glabel">Tanda kolotomik &amp; ulang <span class="hint" id="markHint"></span></div>
+      <div class="seg seg-inline" id="marks">
+        <button data-k="1" title="Kempli: garis di atas nada (tombol -)">− Kempli</button>
+        <button data-k="2" title="Kempur: tanda + di atas nada (tombol +)">+ Kempur</button>
+        <button data-k="3" title="Gong: nada dalam kurung (tombol 0 atau ( ))">( ) Gong</button>
+      </div>
+      <div class="seg seg-inline" id="repeats">
+        <button data-r="1" title="Awal pengulangan: ||: sebelum notasi (tombol [)">||: Awal ulang</button>
+        <button data-r="2" title="Akhir pengulangan: :|| sesudah notasi (tombol ])">:|| Akhir ulang</button>
+      </div>
+      <p class="note">Dipasang pada notasi terpilih, atau notasi terakhir. Tekan lagi untuk melepas. Bagian di antara ||: dan :|| diputar dua kali.</p>
+    </div>
+
+    <div class="group edit-box" id="editBox" hidden>
+      <div class="glabel">Notasi terpilih <span id="selInfo"></span></div>
+      <p class="note">Tekan notasi/oktaf/durasi untuk mengganti.</p>
+      <div class="row">
+        <button class="btn danger" data-act="delete">Hapus</button>
+        <button class="btn" data-act="deselect">Selesai (Esc)</button>
+      </div>
+    </div>
+    <div class="group" id="delBox">
+      <button class="btn wide" data-act="delete" title="Hapus notasi terakhir (Backspace)">⌫ Hapus notasi terakhir</button>
+    </div>
+
+    <div class="group">
+      <div class="glabel">Pemutaran <span class="hint">spasi = putar/henti</span></div>
+      <div class="transport">
+        <button class="play" id="playBtn" data-act="play" title="Putar">▶</button>
+        <button class="stop" data-act="stop" title="Berhenti">■</button>
+        <div class="tempo">
+          <button data-act="tempoUp" title="Tempo naik">+</button>
+          <div class="tempo-val" id="tempoVal" role="button" tabindex="0" title="Klik untuk tempo standar">60<small>BPM</small></div>
+          <button data-act="tempoDown" title="Tempo turun">−</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="glabel">Pengaturan</div>
+      <div class="seg seg-inline" id="laras">
+        <button data-l="Pelog">Pelog</button>
+        <button data-l="Slendro">Slendro</button>
+        <button data-l="Gambangan" title="Pelog saih pitu (7 nada): ditambah deung dan daing">Gambangan</button>
+      </div>
+      <div class="seg seg-inline" id="inst">
+        <button data-i="gangsa">Gangsa</button>
+        <button data-i="jublag">Jublag</button>
+      </div>
+      <p class="note" id="rangeNote"></p>
+      <label class="switch" title="Dicentang: nada di luar rentang bilah berbunyi di oktafnya sendiri. Tidak dicentang: dipindah ke oktaf terdekat yang ada di bilah instrumen, seperti dimainkan pada gamelan sebenarnya."><input type="checkbox" id="trueOct" checked><span>Bunyikan oktaf asli (di luar rentang bilah)</span></label>
+      <label class="switch"><input type="checkbox" id="btnSound" checked><span>Suara tombol notasi</span></label>
+    </div>
+  </aside>
+</main>
+
+<footer class="status">
+  <span id="stCount">Notasi : 0</span>
+  <span id="stDur">Durasi : –</span>
+  <span id="stTempo">Tempo : 0</span>
+  <span id="stAct" class="grow">Status : Siap</span>
+  <span class="zoom" role="group" aria-label="Zoom kertas">
+    <button data-act="zoomOut" title="Perkecil (Ctrl/Cmd −)" aria-label="Perkecil">−</button>
+    <button data-act="zoomReset" id="zoomVal" title="Kembali ke 100% (Ctrl/Cmd 0)">100%</button>
+    <button data-act="zoomIn" title="Perbesar (Ctrl/Cmd +)" aria-label="Perbesar">+</button>
+    <button data-act="zoomFit" title="Paskan lebar kertas ke layar">Paskan</button>
+  </span>
+</footer>
+
+<input type="file" id="fileInput" accept=".gnd,text/plain" hidden>
+
+<dialog id="helpDlg">
+  <h2>Bantuan</h2>
+  <div class="help-cols">
+    <section>
+      <h3>Menulis notasi</h3>
+      <ol>
+        <li>Pilih <b>durasi</b> (<kbd>1</kbd>–<kbd>8</kbd>) dan <b>oktaf</b> (↑ ↓).</li>
+        <li>Tekan notasi dengan huruf yang tertulis di tiap tombol nada. Satu baris keyboard = satu oktaf, urut ding, dong, deng, dung, dang: <kbd>q</kbd>–<kbd>t</kbd> tinggi, <kbd>a</kbd>–<kbd>g</kbd> sedang, <kbd>z</kbd>–<kbd>b</kbd> rendah; <kbd>p</kbd> spasi. Oktaf di panel ikut berpindah sesuai baris huruf.</li>
+        <li>Satu baris = 8 ketukan (2 kelompok × 4 ketukan). Durasi harus pas dalam ketukan.</li>
+        <li>Notasi di bawah satu ketukan otomatis diberi <b>garis atas</b>; titik menandai nada yang berlanjut ke ketukan berikutnya.</li>
+        <li>Oktaf (3 tingkat): titik di bawah = rendah (pengangkep ageng), tanpa titik = sedang, titik di atas = tinggi (pengangkep alit).</li>
+        <li>Rentang bilah: gangsa (pemade) 10 bilah, jublag (calung) 5 bilah. Notasi di luar rentang tampil pudar. Dengan <b>Bunyikan oktaf asli</b> dicentang (bawaan), notasi itu berbunyi di oktafnya sendiri; tanpa centang, dipindah ke oktaf terdekat yang ada di bilah.</li>
+      </ol>
+      <h3>Mengubah</h3>
+      <ul>
+        <li>Klik notasi di lembar untuk memilih, lalu tekan notasi/oktaf/durasi baru.</li>
+        <li><kbd>Backspace</kbd> hapus (terpilih/terakhir) · <kbd>Esc</kbd> batal pilih.</li>
+        <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> batal · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> ulangi.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Lainnya</h3>
+      <ul>
+        <li><kbd>Spasi</kbd> putar/henti (mulai dari notasi terpilih bila ada).</li>
+        <li><kbd>l</kbd> pasang/lepas gantungan bawah: garis lengkung yang menyambung nada (legato).</li>
+        <li><kbd>-</kbd> kempli · <kbd>+</kbd> kempur · <kbd>0</kbd> gong (pada notasi terpilih/terakhir).</li>
+        <li><kbd>[</kbd> awal ulang <b>||:</b> · <kbd>]</kbd> akhir ulang <b>:||</b>. Bagian yang diulang diputar dua kali.</li>
+        <li>Laras <b>Gambangan</b> (pelog saih pitu) menambah nada pemero deung (suku ilut) dan daing (pepet). Setiap baris memakai 7 huruf, urut ding, dong, deng, deung, dung, dang, daing: <kbd>q</kbd>–<kbd>u</kbd> tinggi, <kbd>a</kbd>–<kbd>j</kbd> sedang, <kbd>z</kbd>–<kbd>m</kbd> rendah.</li>
+        <li>Laras: <kbd>,</kbd> Pelog · <kbd>.</kbd> Slendro · <kbd>/</kbd> Gambangan. Instrumen: <kbd>;</kbd> gangsa · <kbd>'</kbd> jublag.</li>
+        <li><kbd>Ctrl</kbd>+<kbd>S</kbd> simpan · <kbd>Ctrl</kbd>+<kbd>O</kbd> buka.</li>
+        <li>Zoom kertas 50%–200%: <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd>, <kbd>Ctrl</kbd>+<kbd>0</kbd> kembali ke 100%, atau <kbd>Ctrl</kbd>+scroll di atas kertas (di Mac: <kbd>Cmd</kbd>). Tombolnya ada di pojok kanan bawah, termasuk <b>Paskan</b> untuk menyesuaikan lebar kertas ke layar. Zoom tidak mengubah hasil cetak dan ekspor PNG.</li>
+      </ul>
+      <h3>Format berkas</h3>
+      <p>Berkas <code>.gnd</code> kompatibel dengan aplikasi GND Bali (Windows):
+      <code>0-i330 1-o330 …;Judul;Pelog</code></p>
+      <p class="note">Tanda kolotomik dan tanda ulang disimpan di bagian ke-4 (<code>;0[ 3k 7g 7]</code>). Berkas yang memakai tanda tersebut, nada deung/daing, atau laras Gambangan tidak terbaca aplikasi Windows lama.</p>
+      <p class="note">Draf tersimpan otomatis di peramban ini.</p>
+    </section>
+  </div>
+  <form method="dialog"><button class="btn">Tutup</button></form>
+</dialog>
+
+<dialog id="aboutDlg" class="about">
+  <h2>Tentang GND Bali</h2>
+  <p><b>Editor Notasi Gending Bali</b> versi web adalah hasil <i>re-create</i> oleh <b>Gde Sastrawangsa</b> pada tahun 2026.</p>
+  <p>Aplikasi ini dibuat ulang dari aplikasi desktop <i>Editor Notasi Gending Bali</i> (Windows) yang disusun pada tahun 2014 oleh <b>I Made Gede Yudiyana</b> untuk skripsi di <b>ITB STIKOM Bali</b>.</p>
+  <h3>Penyesuaian teori saat re-create</h3>
+  <p>Aplikasi desktop 2014 memakai teori sesuai kebutuhan skripsi pada saat itu. Saat dibuat ulang pada 2026, teorinya disesuaikan dan ditambah berdasarkan sumber akademik, sebagian di antaranya terbit sesudah 2014. Karena itu, tahun sumber di bawah bisa lebih baru daripada tahun skripsi. Perbedaan utama dengan versi 2014:</p>
+  <ul>
+    <li><b>Disesuaikan:</b>
+      <ul>
+        <li>Tanda oktaf jadi tiga register (titik dua dihapus).</li>
+        <li>Penalaan memakai hasil pengukuran gamelan, bukan nada standar 12-TET.</li>
+        <li>Tanda gantungan jadi garis lengkung dan dibunyikan legato.</li>
+        <li>Label birama "4/4" dihapus.</li>
+      </ul>
+    </li>
+    <li><b>Ditambahkan:</b> ombak pengumbang–pengisep, tanda kolotomik (kempli, kempur, gong), tanda ulang <b>||: :||</b>, laras Gambangan (deung, daing), dan rentang bilah per instrumen.</li>
+  </ul>
+  <h3>Teori &amp; sumber</h3>
+  <ul>
+    <li>Aksara nada, tanda oktaf (titik di bawah/atas), dan tanda kolotomik (kempli, kempur, gong): I Wayan Rai S., <i>Tabuh Telu Pegongan</i> (ISI Denpasar).</li>
+    <li>Tiga register dan rentang bilah gangsa (pemade) 10 bilah serta jublag (calung) 5 bilah: Suharta &amp; Yulianti (2011), ISI Denpasar.</li>
+    <li>Nada pemero deung (suku ilut) dan daing (pepet) laras Gambangan: Kusuma dkk., <i>Pensi</i> ISI Denpasar (bersumber Rembang 1985).</li>
+    <li>Penalaan Pelog: gong kebyar Peliatan (Vitale &amp; Sethares 2021). Slendro: gender wayang (Kartawan 2014). Gambangan: pelog saih pitu gambang (DaMuSc/Rechberger 2018).</li>
+    <li>Suara dimainkan berpasangan pengumbang–pengisep sehingga terdengar ombak.</li>
+  </ul>
+  <form method="dialog"><button class="btn">Tutup</button></form>
+</dialog>
+
+<dialog id="downloadDlg" class="about download">
+  <h2>Download</h2>
+  <h3>Pasang sebagai aplikasi (PWA)</h3>
+  <p>Editor ini bisa dipasang dari browser: muncul sebagai aplikasi sendiri dengan ikon di desktop atau layar utama, dan tetap bisa dipakai tanpa internet.</p>
+  <div class="dl-row">
+    <button class="btn" id="pwaInstall" type="button">Pasang aplikasi</button>
+    <span class="note" id="pwaState"></span>
+  </div>
+  <h3>Aplikasi desktop</h3>
+  <p>Versi desktop berisi editor yang sama dan berjalan tanpa browser maupun internet.</p>
+  <ul class="dl-list" id="dlList"></ul>
+  <p class="note" id="dlState"></p>
+  <details class="note">
+    <summary>Peringatan saat memasang versi desktop</summary>
+    <ul>
+      <li><b>Windows:</b> jika muncul "Windows protected your PC", klik <i>More info</i> → <i>Run anyway</i>. Installer ini belum ditandatangani sertifikat penerbit.</li>
+      <li><b>macOS:</b> buka berkas .dmg lalu seret GND Bali ke Applications. Pada pembukaan pertama, klik kanan aplikasi → <i>Open</i> (atau System Settings → Privacy &amp; Security → <i>Open Anyway</i>). Jika muncul pesan "rusak" (damaged), jalankan <code>xattr -cr "/Applications/GND Bali.app"</code> di Terminal.</li>
+      <li><b>Ubuntu:</b> pasang .deb dengan <code>sudo apt install ./nama-berkas.deb</code>. Untuk AppImage, beri izin jalan (<code>chmod +x</code>); Ubuntu 22.04 ke atas memerlukan paket <code>libfuse2</code>.</li>
+    </ul>
+  </details>
+  <form method="dialog"><button class="btn">Tutup</button></form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

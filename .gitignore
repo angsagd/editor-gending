@@ -1,0 +1,11 @@
+# Semua folder di root diabaikan, kecuali web/
+/*/
+!/web/
+
+# Installer desktop (dibuat dengan desktop/scripts/publish-web.js); folder tetap ada lewat .gitkeep
+/web/download/*
+!/web/download/.gitkeep
+
+# Berkas sistem
+.DS_Store
+Thumbs.db

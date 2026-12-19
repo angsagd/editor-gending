@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "GND Bali — Editor Notasi Gending Bali",
+  "short_name": "GND Bali",
+  "description": "Editor notasi gending Bali: tulis, dengarkan, simpan, cetak, dan ekspor notasi Pelog, Slendro, dan Gambangan.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1c2230",
+  "theme_color": "#1c2230",
+  "categories": ["music", "education", "productivity"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": { "text/plain": [".gnd"] }
+    }
+  ]
+}

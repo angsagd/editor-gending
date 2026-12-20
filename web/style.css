@@ -242,57 +242,71 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 1
 @media (prefers-reduced-motion: reduce) { .drawer, .drawer.open { transition: none; } }
 
 /* ---------- panel: urutan tampilan di PC/tablet ---------- */
-/* DOM disusun untuk tata letak ponsel melintang (area tetap + isi tab); di layar lain
-   urutan semula dipulihkan dengan `order`, dan pembungkus tab tidak ikut tata letak. */
+/* DOM disusun untuk tata letak mobile (panel ringkas + lembar "lainnya"); di layar lain
+   urutan semula dipulihkan dengan `order`, dan pembungkus lembar tidak ikut tata letak. */
 .panel { display: flex; flex-direction: column; }
 .panel .group { order: var(--o, 0); flex-shrink: 0; }
 .ptab-body { display: contents; }
-.ptabs { display: none; }
+#moreBox, .sheet-head { display: none; }
 
-/* Ponsel melintang: panel kanan, kontrol utama selalu terlihat, sisanya di tab */
-@media (max-height: 540px) and (orientation: landscape) {
-  .workspace { grid-template-columns: 1fr minmax(290px, 40vw); grid-template-rows: none; }
-  .sheet-wrap { padding: 10px; }
+/* Mobile: panel ringkas. Nada, oktaf, durasi, ▶ ■ ⌫ ⋯ selalu terlihat; sisanya di lembar bawah. */
+@media (max-width: 767px), (max-height: 540px) {
+  .workspace { grid-template-rows: 1fr auto; }
   .panel {
-    display: grid; grid-template-columns: 1fr auto; column-gap: 6px;
-    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
-    border-top: 0; border-left: 1px solid var(--line); max-height: none;
-    overflow: hidden; padding: 6px 8px 0;
+    display: grid; grid-template-columns: 1fr auto auto; column-gap: 6px; align-content: start;
+    max-height: none; overflow: visible; padding: 8px 10px 6px;
   }
   .panel > .group { grid-column: 1 / -1; padding: 0 0 6px; border-bottom: 0; }
   .panel > .group > .glabel, .panel > .group > .note { display: none; }
   .g-pad { grid-row: 1; } .g-oct { grid-row: 2; } .g-dur { grid-row: 3; }
   .panel > .g-play { grid-row: 4; grid-column: 1; }
   .panel > #delBox, .panel > #editBox { grid-row: 4; grid-column: 2; }
+  .panel > #moreBox { display: block; grid-row: 4; grid-column: 3; }
   .panel > #editBox { margin: 0; padding: 0 0 6px; background: none; }
   #editBox .row { gap: 4px; }
-  #editBox .btn { height: 36px; padding: 0 9px; font-size: 13px; white-space: nowrap; }
+  #editBox .btn { height: 38px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+  .pad { gap: 5px; }
+  .pad button { padding: 6px 0; }
+  .pad img { height: 32px; }
+  .seg-inline { margin-bottom: 0; }
+  .seg-inline button, #duration button { padding: 6px 0; }
+  #duration { grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .transport .play, .transport .stop { width: 38px; height: 38px; font-size: 14px; }
+  #delBox .btn, .more-btn { height: 38px; padding: 0 14px; }
+  .more-btn { font-size: 18px; line-height: 1; }
+  #delBox .btn .lbl { display: none; }
+
+  /* lembar "lainnya" */
+  .ptab-body {
+    display: block; position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
+    max-height: 78vh; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--panel); border-top: 1px solid var(--line); border-radius: 14px 14px 0 0;
+    padding: 0 14px 20px; box-shadow: 0 -10px 30px rgba(0,0,0,.4);
+    transform: translateY(100%); visibility: hidden;
+    transition: transform .2s ease, visibility 0s linear .2s;
+  }
+  .ptab-body.open { transform: none; visibility: visible; transition: transform .2s ease; }
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 1; background: var(--panel);
+    padding: 12px 0 8px; border-bottom: 1px solid var(--line);
+  }
+  .sheet-head .btn { padding: 4px 10px; }
+  #tempoGroup .tempo { margin-left: 0; }
+}
+
+/* Ponsel melintang: panel ringkas di kanan, kertas di kiri; lembar muncul di sisi kanan */
+@media (max-height: 540px) and (orientation: landscape) {
+  .workspace { grid-template-columns: 1fr minmax(290px, 40vw); grid-template-rows: none; }
+  .sheet-wrap { padding: 10px; }
+  .panel { border-top: 0; border-left: 1px solid var(--line); overflow-y: auto; }
   .pad { gap: 4px; }
   .pad button { padding: 3px 0; }
   .pad img { height: 26px; }
-  .seg-inline { margin-bottom: 0; }
   .seg-inline button, #duration button { padding: 3px 0; }
-  #duration { grid-template-columns: repeat(8, 1fr); gap: 3px; }
-  .transport .play, .transport .stop { width: 36px; height: 36px; font-size: 14px; }
-  #delBox .btn { padding: 0 14px; height: 36px; }
-  #delBox .btn .lbl { display: none; }
-
-  .ptabs {
-    display: flex; grid-row: 5; grid-column: 1 / -1; gap: 2px;
-    border-top: 1px solid var(--line); padding-top: 4px;
-  }
-  .ptabs button {
-    flex: 1; background: transparent; border: 0; border-bottom: 2px solid transparent;
-    padding: 5px 0; font-size: 13px; color: var(--muted);
-  }
-  .ptabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
-  .ptab-body { display: block; grid-row: 6; grid-column: 1 / -1; overflow-y: auto; padding: 8px 0 12px; }
-  .ptab-body > .group { padding: 4px 0 10px; }
-  .panel[data-tab="tanda"] .ptab-body > .group:not([data-tab="tanda"]),
-  .panel[data-tab="putar"] .ptab-body > .group:not([data-tab="putar"]),
-  .panel[data-tab="atur"] .ptab-body > .group:not([data-tab="atur"]) { display: none; }
-  #tempoGroup .tempo { margin-left: 0; }
+  .ptab-body { left: auto; width: min(420px, 62vw); max-height: 90vh; }
 }
+@media (prefers-reduced-motion: reduce) { .ptab-body, .ptab-body.open { transition: none; } }
 
 @media print {
   @page { margin: 12mm; }

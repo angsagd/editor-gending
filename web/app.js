@@ -1420,21 +1420,27 @@
   drawer.addEventListener('click', (e) => { if (e.target.closest('.menu button')) setDrawer(false); });
   mobileMQ.addEventListener?.('change', () => setDrawer(false));
 
-  // ---------- panel bertab (ponsel melintang) ----------
-  // Tempo pindah ke tab "Putar" agar baris ▶ ■ ⌫ tetap ringkas; dikembalikan di layar lain.
-  const landMQ = window.matchMedia('(max-height: 540px) and (orientation: landscape)');
+  // ---------- panel ringkas (tampilan mobile) ----------
+  // Panel hanya berisi nada, oktaf, durasi, ▶ ■ ⌫, dan tombol ⋯. Kontrol lain (judul, gantungan,
+  // tanda, tempo, pengaturan) ada di lembar bawah yang dibuka tombol ⋯.
+  // Tempo pindah ke lembar itu agar baris ▶ ■ ⌫ ⋯ tetap ringkas; dikembalikan di layar lain.
+  const sheet = $('#ptabBody'), moreBtn = $('#moreBtn'), moreScrim = $('#moreScrim');
   function placeTempo() {
     const tempo = $('.tempo'), grp = $('#tempoGroup');
-    if (landMQ.matches) grp.append(tempo); else $('.transport').append(tempo);
-    grp.hidden = !landMQ.matches;
+    if (mobileMQ.matches) grp.append(tempo); else $('.transport').append(tempo);
+    grp.hidden = !mobileMQ.matches;
   }
-  function setTab(t) {
-    $('#panel').dataset.tab = t;
-    $$('.ptabs [data-ptab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.ptab === t)));
-    $('#ptabBody').scrollTop = 0;
+  function setMore(open) {
+    open = open && mobileMQ.matches;
+    sheet.classList.toggle('open', open);
+    moreScrim.hidden = !open;
+    moreBtn.setAttribute('aria-expanded', String(open));
+    if (open) { sheet.scrollTop = 0; $('#moreClose').focus(); }
   }
-  $('.ptabs').addEventListener('click', (e) => { const b = e.target.closest('[data-ptab]'); if (b) setTab(b.dataset.ptab); });
-  landMQ.addEventListener?.('change', placeTempo);
+  moreBtn.addEventListener('click', () => setMore(!sheet.classList.contains('open')));
+  $('#moreClose').addEventListener('click', () => { setMore(false); moreBtn.focus(); });
+  moreScrim.addEventListener('click', () => setMore(false));
+  mobileMQ.addEventListener?.('change', () => { placeTempo(); setMore(false); });
   placeTempo();
 
   document.addEventListener('click', (e) => {
@@ -1520,6 +1526,9 @@
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key;
     if (inDialog) return;
+    if (sheet.classList.contains('open') && e.key === 'Escape') {   // lembar "lainnya": Esc menutup
+      e.preventDefault(); setMore(false); moreBtn.focus(); return;
+    }
     if (drawer.classList.contains('open')) {     // laci menu terbuka: Esc menutup, pintasan lain diabaikan
       if (e.key === 'Escape') { e.preventDefault(); setDrawer(false); menuBtn.focus(); }
       return;

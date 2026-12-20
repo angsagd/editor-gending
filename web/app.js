@@ -1420,6 +1420,23 @@
   drawer.addEventListener('click', (e) => { if (e.target.closest('.menu button')) setDrawer(false); });
   mobileMQ.addEventListener?.('change', () => setDrawer(false));
 
+  // ---------- panel bertab (ponsel melintang) ----------
+  // Tempo pindah ke tab "Putar" agar baris ▶ ■ ⌫ tetap ringkas; dikembalikan di layar lain.
+  const landMQ = window.matchMedia('(max-height: 540px) and (orientation: landscape)');
+  function placeTempo() {
+    const tempo = $('.tempo'), grp = $('#tempoGroup');
+    if (landMQ.matches) grp.append(tempo); else $('.transport').append(tempo);
+    grp.hidden = !landMQ.matches;
+  }
+  function setTab(t) {
+    $('#panel').dataset.tab = t;
+    $$('.ptabs [data-ptab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.ptab === t)));
+    $('#ptabBody').scrollTop = 0;
+  }
+  $('.ptabs').addEventListener('click', (e) => { const b = e.target.closest('[data-ptab]'); if (b) setTab(b.dataset.ptab); });
+  landMQ.addEventListener?.('change', placeTempo);
+  placeTempo();
+
   document.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
     const ctl = e.target.closest('button, input[type=checkbox]');

@@ -77,6 +77,11 @@ Ikon aplikasi (aksara ᬕ di kotak emas, sama dengan logo di kepala halaman) ada
 ## Tambahan dibanding aslinya
 
 - Undo/redo dan pintasan keyboard (tekan `?` untuk daftarnya).
+- **Tombol nada mengikuti laras:** 3×2 untuk Pelog/Slendro (6 tombol) dan 4×2 untuk Gambangan (8 tombol).
+- **Tampilan mobile** berlaku untuk lebar layar di bawah 768 px, atau tinggi di bawah 540 px (ponsel melintang). PC dan tablet melintang tetap seperti biasa.
+  - Header hanya berisi tombol ☰ dan subjudul. Logo, menu, dan nama berkas pindah ke laci samping (offcanvas) yang ditutup dengan Esc, ketuk area gelap, atau memilih menu.
+  - Tombol nada hanya menampilkan aksara, tanpa huruf pintasan dan nama nada.
+  - Status bar hanya berisi teks status tanpa label "Status :"; jumlah notasi, durasi, dan tempo disembunyikan. Tombol **Paskan** ditulis `=`.
 - **Nada diketik dengan huruf, satu baris keyboard per oktaf.** Hurufnya tertulis langsung di pojok tiap tombol nada dan berganti mengikuti oktaf yang aktif. Mengetik huruf dari baris lain juga memindahkan pilihan oktaf di panel.
 
   | Oktaf | Pelog / Slendro (ding dong deng dung dang) | Gambangan (ding dong deng deung dung dang daing) |
@@ -144,6 +149,7 @@ Pengujian terakhir: **19 Desember 2026**, versi dengan aksara 4× dan zoom 50–
 | Suara (oktaf asli dimatikan) | Nada di luar bilah dipindah ke oktaf bilah terdekat: gangsa ke bilah 10/14 nada, jublag ke oktaf sedang | ✅ |
 | Ombak | Pengisep selalu lebih tinggi dari pengumbang di setiap nada | ✅ |
 | Pemutaran | Urutan dengan tanda ulang (`i ‖:o e:‖ u` → i o e o e u); 60 BPM = 1 detik per ketukan; tempo 30–80 BPM dengan tombol nonaktif di batas; klik angka tempo kembali ke 60; putar dari notasi terpilih; sorotan merah berjalan; Spasi/■ untuk berhenti; nada dalam gantungan tidak diredam (legato); putar notasi kosong menampilkan pesan; suara tombol bisa dinyalakan/dimatikan | ✅ |
+| Tata letak mobile (20 Des) | 375×812: tombol Gambangan 4×2 dan Pelog 3×2 tanpa huruf/nama; header hanya ☰ + subjudul; laci terbuka dengan fokus di "Baru", pintasan huruf diabaikan saat laci terbuka, Esc/area gelap/memilih Bantuan menutupnya; status tanpa label, Notasi/Durasi/Tempo tersembunyi, tombol `=`; tidak ada gulir horizontal halaman. 812×375 memakai tata letak mobile. 1024×768 dan 1366×800 tetap seperti sebelumnya; 4×2 Gambangan muat di panel 320 px dengan huruf dan nama | ✅ |
 | Bunyi kolotomik (20 Des) | Kempli/kempur/gong berbunyi tepat pada waktu notasi bertanda (detik 0, 3, 5 / 2 / 7 pada 60 BPM); gong tetap berdengung setelah lagu selesai; puncak sinyal 0,86 setelah limiter (sebelumnya 1,27 tanpa tanda, artinya clipping); volume 0% dan kotak centang mati sama-sama tanpa bunyi tanda; slider nonaktif saat dimatikan; pengaturan tersimpan di draf; tombol ■ menghentikan dengungan gong; memasang tanda membunyikan contoh; panah di slider tidak mengubah oktaf; undo mengembalikan tanda | ✅ |
 | Simpan | Ctrl+S pertama membuka dialog; Simpan berikutnya menimpa berkas yang sama tanpa dialog; Simpan Sebagai dengan nama baru; dialog dibatalkan → tetap "belum disimpan"; tanpa File System Access → diunduh; isi berkas sesuai format | ✅ |
 | Buka | Konfirmasi bila ada perubahan; tanda kolotomik/ulang/gantungan terbaca; oktaf 1/5 lama disesuaikan ke rendah/tinggi dengan pemberitahuan; format asli 3 bagian dengan CRLF; input file biasa sebagai cadangan | ✅ |

@@ -17,6 +17,9 @@
 </head>
 <body>
 <header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="drawer">☰</button>
+  <div class="m-title">Editor Notasi Gending Bali</div>
+  <div class="drawer" id="drawer">
   <div class="brand">
     <span class="brand-mark">ᬕ</span>
     <div>
@@ -33,13 +36,15 @@
     <button data-act="png" title="Ekspor gambar PNG">Ekspor PNG</button>
     <button data-act="print" title="Cetak notasi (Ctrl+P)">Cetak</button>
     <span class="sep"></span>
-    <button data-act="undo" title="Batalkan (Ctrl+Z)">↶</button>
-    <button data-act="redo" title="Ulangi (Ctrl+Shift+Z)">↷</button>
+    <button data-act="undo" title="Batalkan (Ctrl+Z)">↶<span class="m-only"> Batalkan</span></button>
+    <button data-act="redo" title="Ulangi (Ctrl+Shift+Z)">↷<span class="m-only"> Ulangi</span></button>
     <button data-act="help" title="Bantuan (?)">Bantuan</button>
     <button data-act="about" title="Tentang aplikasi ini">Tentang</button>
     <button data-act="download" id="downloadMenu" title="Pasang aplikasi atau unduh versi desktop">Download</button>
   </nav>
   <div class="filename" id="fileName">Tanpa judul.gnd</div>
+  </div>
+  <div class="scrim" id="scrim" hidden></div>
 </header>
 
 <main class="workspace">
@@ -168,12 +173,12 @@
   <span id="stCount">Notasi : 0</span>
   <span id="stDur">Durasi : –</span>
   <span id="stTempo">Tempo : 0</span>
-  <span id="stAct" class="grow">Status : Siap</span>
+  <span id="stAct" class="grow"><span class="st-pre">Status : </span><span id="stMsg">Siap</span></span>
   <span class="zoom" role="group" aria-label="Zoom kertas">
     <button data-act="zoomOut" title="Perkecil (Ctrl/Cmd −)" aria-label="Perkecil">−</button>
     <button data-act="zoomReset" id="zoomVal" title="Kembali ke 100% (Ctrl/Cmd 0)">100%</button>
     <button data-act="zoomIn" title="Perbesar (Ctrl/Cmd +)" aria-label="Perbesar">+</button>
-    <button data-act="zoomFit" title="Paskan lebar kertas ke layar">Paskan</button>
+    <button data-act="zoomFit" title="Paskan lebar kertas ke layar" aria-label="Paskan lebar kertas ke layar"><span class="d-only">Paskan</span><span class="m-only">=</span></button>
   </span>
 </footer>
 

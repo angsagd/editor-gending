@@ -103,6 +103,7 @@ input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px;
   font-size: 11px; line-height: 16px; padding: 0 3px;
 }
 .pad .key:empty { display: none; }
+.pad.pad7 { grid-template-columns: repeat(4, 1fr); }
 .pad button:hover { background: #3a6dc4; }
 .pad button:active, .pad button.hit { transform: scale(.95); background: var(--accent); }
 .pad img { height: 38px; filter: invert(1); }
@@ -198,6 +199,47 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 1
   .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
   .panel { border-left: 0; border-top: 1px solid var(--line); max-height: 45vh; }
 }
+
+/* ---------- header, laci menu, dan status bar ---------- */
+.drawer { display: contents; }            /* PC/tablet: isi laci tetap di baris atas seperti biasa */
+.menu-btn, .m-title, .scrim, .m-only { display: none; }
+.st-pre { white-space: pre; }
+
+/* Tampilan mobile: lebar ponsel tegak, atau tinggi ponsel melintang */
+@media (max-width: 767px), (max-height: 540px) {
+  .d-only, .st-pre, #stCount, #stDur, #stTempo { display: none; }
+  .m-only { display: inline; }
+
+  .topbar { gap: 10px; padding: 6px 10px; }
+  .menu-btn {
+    display: grid; place-items: center; width: 36px; height: 36px; flex: none;
+    background: transparent; border: 1px solid var(--line); border-radius: 8px; font-size: 18px;
+  }
+  .m-title { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .drawer {
+    display: flex; flex-direction: column; gap: 14px;
+    position: fixed; z-index: 50; inset: 0 auto 0 0; width: min(280px, 82vw);
+    padding: 16px 12px; background: #161b26; border-right: 1px solid var(--line);
+    overflow-y: auto; transform: translateX(-100%); visibility: hidden;
+    transition: transform .2s ease, visibility 0s linear .2s;
+    box-shadow: 8px 0 30px rgba(0,0,0,.4);
+  }
+  .drawer.open { transform: none; visibility: visible; transition: transform .2s ease; }
+  .drawer .menu { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 2px; }
+  .drawer .menu button { text-align: left; padding: 10px 12px; font-size: 15px; }
+  .drawer .menu .sep { width: auto; height: 1px; margin: 6px 0; }
+  .drawer .filename { margin: auto 0 0; white-space: normal; word-break: break-all; }
+  .scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.5); }
+
+  .pad button { padding: 10px 0; }
+  .pad .key, .pad span { display: none; }
+
+  .status { gap: 10px; padding: 5px 10px; }
+  .status .grow { margin-left: 0; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .zoom button { padding: 0 9px; line-height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer, .drawer.open { transition: none; } }
 
 @media print {
   @page { margin: 12mm; }

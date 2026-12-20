@@ -432,6 +432,7 @@
       b.disabled = !markTarget;
     });
     $$('#pad .pemero').forEach((b) => { b.hidden = S.laras !== 'Gambangan'; });
+    $('#pad').classList.toggle('pad7', S.laras === 'Gambangan');   // 4×2 untuk 8 tombol, 3×2 untuk 6
     $$('#laras button').forEach((b) => b.classList.toggle('on', b.dataset.l === S.laras));
     const [lo, hi] = keyRange(S.inst, S.laras);
     const oorCount = S.notes.filter((n) => !inRange(S.inst, S.laras, n.n, n.o)).length;
@@ -478,7 +479,7 @@
     $('#playBtn').title = playing ? 'Jeda' : 'Putar';
   }
 
-  function status(t) { $('#stAct').textContent = `Status : ${t}`; }
+  function status(t) { $('#stMsg').textContent = t; }
   let notifTimer;
   function notif(msg, kind = 'err') {
     const n = $('#notif');
@@ -1402,6 +1403,23 @@
   // tombol Spasi (putar) tidak sekaligus "mengklik" tombol yang terakhir disentuh.
   const blurControl = (el) => { if (el && el.matches('button, input[type=checkbox]')) el.blur(); };
 
+  // ---------- menu offcanvas (tampilan mobile) ----------
+  const drawer = $('#drawer'), scrim = $('#scrim'), menuBtn = $('#menuBtn');
+  const mobileMQ = window.matchMedia('(max-width: 767px), (max-height: 540px)');
+  function setDrawer(open) {
+    open = open && mobileMQ.matches;
+    drawer.classList.toggle('open', open);
+    scrim.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    if (open) drawer.querySelector('.menu button:not(:disabled)')?.focus();
+  }
+  menuBtn.addEventListener('click', () => setDrawer(!drawer.classList.contains('open')));
+  scrim.addEventListener('click', () => setDrawer(false));
+  // pilih menu: tutup laci dulu (dialog yang dibuka menu tampil di atasnya)
+  drawer.addEventListener('click', (e) => { if (e.target.closest('.menu button')) setDrawer(false); });
+  mobileMQ.addEventListener?.('change', () => setDrawer(false));
+
   document.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
     const ctl = e.target.closest('button, input[type=checkbox]');
@@ -1485,6 +1503,10 @@
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key;
     if (inDialog) return;
+    if (drawer.classList.contains('open')) {     // laci menu terbuka: Esc menutup, pintasan lain diabaikan
+      if (e.key === 'Escape') { e.preventDefault(); setDrawer(false); menuBtn.focus(); }
+      return;
+    }
     // panah/Home/End di slider volume dipakai slider itu sendiri
     if (tgt.matches('input[type=range]') && /^(Arrow|Home$|End$|Page)/.test(e.key)) return;
     if (mod) {

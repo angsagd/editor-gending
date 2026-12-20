@@ -126,6 +126,10 @@ input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px;
 .row .seg-inline { margin: 0; flex: 1; }
 .switch { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; }
 .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+.vol { display: flex; align-items: center; gap: 8px; font-size: 13px; padding-left: 24px; }
+.vol input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.vol input:disabled { opacity: .4; }
+.vol output { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .edit-box { background: #22324f; margin: 10px -14px 0; padding: 10px 14px 14px; border-bottom: 0; }
 .edit-box .glabel { color: #b9cdf2; }
 

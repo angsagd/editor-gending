@@ -20,7 +20,7 @@ Aplikasi desktop 2014 memakai teori sesuai kebutuhan skripsi pada saat itu. Saat
 
 **Ditambahkan:**
 - Ombak pengumbang–pengisep.
-- Tanda kolotomik: kempli, kempur, dan gong.
+- Tanda kolotomik: kempli, kempur, dan gong, yang ikut berbunyi saat diputar.
 - Tanda ulang `||: :||`.
 - Laras Gambangan, dengan nada deung dan daing.
 - Rentang bilah per instrumen.
@@ -102,6 +102,12 @@ Ikon aplikasi (aksara ᬕ di kotak emas, sama dengan logo di kepala halaman) ada
 - **Penalaan dari pengukuran akademik**: sampel asli disetel 12-TET (A=440). Versi web menggesernya ke frekuensi gamelan sungguhan. Pelog memakai gong kebyar Peliatan (Vitale & Sethares 2021), yang menempatkan ding sebagai nada terendah dan dang tertinggi dalam satu gembyang. Slendro memakai rata-rata interval gender wayang (Kartawan 2014). Sampel `PELOG/U5` yang cacat tidak dipakai.
 - **Ombak**: setiap nada dibunyikan berpasangan, pengumbang dan pengisep. Pelog berselisih sekitar 8 Hz dan Slendro sekitar 6 Hz, sehingga terdengar ombak seperti gamelan Bali.
 - **Tanda kolotomik**: kempli (–) dan kempur (+) di atas nada, gong berupa nada dalam kurung, mengikuti I Wayan Rai S., *Tabuh Telu Pegongan* (ISI Denpasar). Tanda ini disimpan di bagian ke-4 berkas (`…;Judul;Pelog;3k 7g`). Berkas Pelog/Slendro **tanpa** tanda tetap terbaca aplikasi Windows. Berkas **dengan** tanda, nada deung/daing, atau laras Gambangan tidak terbaca.
+- **Bunyi kempli, kempur, dan gong**: saat diputar, tanda kolotomik ikut berbunyi bersama nadanya. Ketiganya disintesis di browser karena tidak ada sampel rekaman. Bunyinya dibuat dari gelombang sinus dengan parsial tak-harmonis, peluruhan, dan bunyi pukulan, sehingga mirip tetapi tidak sama dengan gamelan asli. Nilainya perkiraan telinga, bukan pengukuran:
+  - kempli: pendek dan kering (±620 Hz, ±0,2 detik);
+  - kempur: rendah dengan ombak (±146 Hz, ±2,6 detik);
+  - gong: sangat rendah dan panjang, dengan ombak lambat dan nada yang sedikit turun setelah dipukul (±66 Hz, ±6,5 detik).
+
+  Bunyi ini tidak diredam oleh nada berikutnya, jadi gong tetap berdengung setelah lagu selesai. Kotak centang **Bunyikan kempli, kempur, gong** dan slider **Volume tanda** (bawaan 80%) ada di panel Pengaturan dan ikut tersimpan di draf. Saat tanda dipasang dengan **Suara tombol notasi** aktif, bunyinya terdengar sebagai contoh. Semua suara kini melewati limiter agar nada yang bertumpuk tidak pecah (clipping).
 - **Tanda ulang `||:` `:||`**: tanda pengulangan lagu (Rai; Rembang 1985). Bagian di antara keduanya diputar dua kali; `:||` tanpa pasangan kembali ke awal lagu. Disimpan di bagian ke-4 berkas sebagai `0[` dan `7]`.
 - **Laras Gambangan**: pelog saih pitu dengan 7 nada, ding‑dong‑deng‑deung‑dung‑dang‑daing. Nada pemero deung ditulis dengan suku ilut, daing dengan pepet (Kusuma dkk., *Pensi* ISI Denpasar, Tabel 1, bersumber Rembang 1985). Glyph keduanya dibuat dari font Noto Serif Balinese. Penalaannya memakai skala "Pelog Saih Pitu Gambang" (DaMuSc/Rechberger 2018) dengan ding dipatok ke ding Pelog. Laras ini punya sampel suara sendiri di `assets/audio/<instrumen>/gambangan/` (7 nada × 5 oktaf), dibuat dari sampel Pelog gamelan yang sama dengan `re-tools/make_gambangan_samples.py`. Setiap sampel Pelog terdekat digeser nadanya ke nada pengumbang Gambangan, sehingga deung dan daing kini punya sampel sendiri yang sudah tertala.
 - **Gantungan sebagai garis lengkung (ligatura)**: tidak ada sumber akademik notasi Bali yang mendefinisikan "gantungan" sebagai tanda notasi. Dalam aksara Bali, gantungan adalah huruf yang melekat di bawah aksara dasar. Dalam karawitan Jawa, "gantungan" berarti satu nada yang ditahan. Fungsi gantungan di aplikasi ini, yaitu menghubungkan beberapa nada lintas ketukan, paling dekat dengan **garis lengkung di bawah lambang nada untuk menggabungkan nada yang berbeda** (ligatura/legato) dalam notasi karawitan Indonesia. Karena itu kurung siku diganti garis lengkung, dan saat diputar nada-nada di dalamnya dibunyikan bersambung (tidak diredam). Format berkas tidak berubah.
@@ -138,6 +144,7 @@ Pengujian terakhir: **19 Desember 2026**, versi dengan aksara 4× dan zoom 50–
 | Suara (oktaf asli dimatikan) | Nada di luar bilah dipindah ke oktaf bilah terdekat: gangsa ke bilah 10/14 nada, jublag ke oktaf sedang | ✅ |
 | Ombak | Pengisep selalu lebih tinggi dari pengumbang di setiap nada | ✅ |
 | Pemutaran | Urutan dengan tanda ulang (`i ‖:o e:‖ u` → i o e o e u); 60 BPM = 1 detik per ketukan; tempo 30–80 BPM dengan tombol nonaktif di batas; klik angka tempo kembali ke 60; putar dari notasi terpilih; sorotan merah berjalan; Spasi/■ untuk berhenti; nada dalam gantungan tidak diredam (legato); putar notasi kosong menampilkan pesan; suara tombol bisa dinyalakan/dimatikan | ✅ |
+| Bunyi kolotomik (20 Des) | Kempli/kempur/gong berbunyi tepat pada waktu notasi bertanda (detik 0, 3, 5 / 2 / 7 pada 60 BPM); gong tetap berdengung setelah lagu selesai; puncak sinyal 0,86 setelah limiter (sebelumnya 1,27 tanpa tanda, artinya clipping); volume 0% dan kotak centang mati sama-sama tanpa bunyi tanda; slider nonaktif saat dimatikan; pengaturan tersimpan di draf; tombol ■ menghentikan dengungan gong; memasang tanda membunyikan contoh; panah di slider tidak mengubah oktaf; undo mengembalikan tanda | ✅ |
 | Simpan | Ctrl+S pertama membuka dialog; Simpan berikutnya menimpa berkas yang sama tanpa dialog; Simpan Sebagai dengan nama baru; dialog dibatalkan → tetap "belum disimpan"; tanpa File System Access → diunduh; isi berkas sesuai format | ✅ |
 | Buka | Konfirmasi bila ada perubahan; tanda kolotomik/ulang/gantungan terbaca; oktaf 1/5 lama disesuaikan ke rendah/tinggi dengan pemberitahuan; format asli 3 bagian dengan CRLF; input file biasa sebagai cadangan | ✅ |
 | Berkas rusak | Ditolak dengan pesan: ekstensi bukan `.gnd`, kode notasi salah, durasi tidak pas ketukan, deung di laras Pelog, struktur salah, tanda merujuk notasi yang tidak ada | ✅ |

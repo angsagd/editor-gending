@@ -158,6 +158,8 @@
       <p class="note" id="rangeNote"></p>
       <label class="switch" title="Dicentang: nada di luar rentang bilah berbunyi di oktafnya sendiri. Tidak dicentang: dipindah ke oktaf terdekat yang ada di bilah instrumen, seperti dimainkan pada gamelan sebenarnya."><input type="checkbox" id="trueOct" checked><span>Bunyikan oktaf asli (di luar rentang bilah)</span></label>
       <label class="switch"><input type="checkbox" id="btnSound" checked><span>Suara tombol notasi</span></label>
+      <label class="switch" title="Bunyi sintesis, bukan rekaman gamelan"><input type="checkbox" id="colSound" checked><span>Bunyikan kempli, kempur, gong</span></label>
+      <label class="vol"><span>Volume tanda</span><input type="range" id="colVol" min="0" max="100" step="5" value="80" aria-label="Volume kempli, kempur, gong"><output id="colVolVal">80%</output></label>
     </div>
   </aside>
 </main>
@@ -202,7 +204,7 @@
       <ul>
         <li><kbd>Spasi</kbd> putar/henti (mulai dari notasi terpilih bila ada).</li>
         <li><kbd>l</kbd> pasang/lepas gantungan bawah: garis lengkung yang menyambung nada (legato).</li>
-        <li><kbd>-</kbd> kempli · <kbd>+</kbd> kempur · <kbd>0</kbd> gong (pada notasi terpilih/terakhir).</li>
+        <li><kbd>-</kbd> kempli · <kbd>+</kbd> kempur · <kbd>0</kbd> gong (pada notasi terpilih/terakhir). Saat diputar, tanda ini ikut berbunyi bersama nadanya. Bunyinya sintesis, bukan rekaman gamelan; matikan atau atur volumenya di Pengaturan.</li>
         <li><kbd>[</kbd> awal ulang <b>||:</b> · <kbd>]</kbd> akhir ulang <b>:||</b>. Bagian yang diulang diputar dua kali.</li>
         <li>Laras <b>Gambangan</b> (pelog saih pitu) menambah nada pemero deung (suku ilut) dan daing (pepet). Setiap baris memakai 7 huruf, urut ding, dong, deng, deung, dung, dang, daing: <kbd>q</kbd>–<kbd>u</kbd> tinggi, <kbd>a</kbd>–<kbd>j</kbd> sedang, <kbd>z</kbd>–<kbd>m</kbd> rendah.</li>
         <li>Laras: <kbd>,</kbd> Pelog · <kbd>.</kbd> Slendro · <kbd>/</kbd> Gambangan. Instrumen: <kbd>;</kbd> gangsa · <kbd>'</kbd> jublag.</li>

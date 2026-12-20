@@ -86,6 +86,8 @@
     sel: -1,
     tempoMs: TEMPO_STD,
     btnSound: true,
+    colSound: true,      // bunyikan kempli/kempur/gong saat diputar
+    colVol: 0.8,         // volume tanda kolotomik 0..1
     trueOct: true,       // nada di luar rentang bilah dibunyikan di oktaf aslinya
     zoom: 1,             // perbesaran tampilan kertas (tidak memengaruhi cetak/PNG)
     fileName: null,
@@ -440,6 +442,10 @@
     $$('#inst button').forEach((b) => b.classList.toggle('on', b.dataset.i === S.inst));
     $('#btnSound').checked = S.btnSound;
     $('#trueOct').checked = S.trueOct;
+    $('#colSound').checked = S.colSound;
+    $('#colVol').value = Math.round(S.colVol * 100);
+    $('#colVol').disabled = !S.colSound;
+    $('#colVolVal').textContent = `${Math.round(S.colVol * 100)}%`;
     if (document.activeElement !== $('#title')) $('#title').value = S.title;
 
     $('#editBox').hidden = !selNote;
@@ -593,6 +599,21 @@
     return { n: best.t, o: best.o, rates: hz.map((h) => h / best.f), hz };
   }
 
+  // Bunyi tanda kolotomik disintesis (tidak ada sampel rekaman): gabungan gelombang sinus
+  // dengan parsial tak-harmonis, peluruhan eksponensial, dan bunyi pukulan pendek dari derau.
+  // Nilainya perkiraan telinga, bukan hasil pengukuran:
+  //  - kempli: gong kecil diletakkan mendatar, dipukul panggul kayu; bunyi pendek dan kering.
+  //  - kempur: gong gantung sedang; bunyi rendah beberapa detik, dengan ombak.
+  //  - gong  : gong gantung terbesar; bunyi sangat rendah dan panjang, ombak lambat, nada
+  //            sedikit turun sesaat setelah dipukul.
+  // parts: [rasio frekuensi, amplitudo]; beat: selisih Hz pasangan nada dasar (ombak);
+  // decay: detik sampai ±-40 dB; bend: nada awal lebih tinggi sekian (proporsi); hit: kuat derau pukulan.
+  const COLO = {
+    1: { f: 620, parts: [[1, 1], [2.31, 0.4], [3.87, 0.18]], beat: 0, decay: 0.22, attack: 0.002, bend: 0, gain: 0.32, hit: 0.5, hitHz: 2600 },
+    2: { f: 146, parts: [[1, 1], [2.03, 0.32], [2.74, 0.2], [4.08, 0.07]], beat: 2.4, decay: 2.6, attack: 0.008, bend: 0.01, gain: 0.55, hit: 0.12, hitHz: 900 },
+    3: { f: 66, parts: [[1, 1], [1.99, 0.42], [2.71, 0.22], [4.15, 0.06]], beat: 1.6, decay: 6.5, attack: 0.02, bend: 0.018, gain: 0.85, hit: 0.07, hitHz: 400 },
+  };
+
   const audio = {
     ctx: null,
     buffers: new Map(),
@@ -662,7 +683,7 @@
       // pengumbang + pengisep dibunyikan bersama: selisih frekuensinya menghasilkan ombak
       const gain = ctx.createGain();
       gain.gain.value = 0.55;
-      gain.connect(ctx.destination);
+      gain.connect(this.out());
       const srcs = sm.rates.map((r) => {
         const src = ctx.createBufferSource();
         src.buffer = buf;
@@ -675,6 +696,82 @@
       this.active.add(v);
       srcs[0].onended = () => this.active.delete(v);
       this.voices.push(v);
+    },
+    noise: null,
+    master: null,
+    // semua suara lewat limiter: nada bertumpuk (ombak, legato, gong) tidak pecah/clipping
+    out() {
+      if (!this.master) {
+        const c = this.ctx.createDynamicsCompressor();
+        c.threshold.value = -6;
+        c.knee.value = 4;
+        c.ratio.value = 12;
+        c.attack.value = 0.003;
+        c.release.value = 0.25;
+        const g = this.ctx.createGain();      // ruang sisa: limiter masih bisa sedikit lewat batas
+        g.gain.value = 0.8;
+        c.connect(g);
+        g.connect(this.ctx.destination);
+        this.master = c;
+      }
+      return this.master;
+    },
+    // bunyi kempli (1), kempur (2), atau gong (3) pada waktu `when`; tidak ikut diredam nada berikutnya
+    mark(m, when, vol = S.colVol) {
+      const p = COLO[m];
+      const ctx = this.init();
+      if (!p || !ctx || !(vol > 0)) return;
+      when = Math.max(when ?? 0, ctx.currentTime);
+      const out = ctx.createGain();
+      out.gain.value = p.gain * vol;
+      out.connect(this.out());
+      const srcs = [];
+      const end = when + p.decay * 1.15;
+      for (const [r, a] of p.parts) {
+        const dec = p.decay / (1 + 0.9 * (r - 1));          // parsial tinggi lebih cepat hilang
+        const pair = p.beat && r === 1 ? [0, p.beat] : [0];
+        for (const b of pair) {
+          const f = p.f * r + b;
+          const o = ctx.createOscillator();
+          o.type = 'sine';
+          if (p.bend) {
+            o.frequency.setValueAtTime(f * (1 + p.bend), when);
+            o.frequency.exponentialRampToValueAtTime(f, when + 0.35);
+          } else o.frequency.value = f;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0, when);
+          g.gain.linearRampToValueAtTime(a / pair.length, when + p.attack);
+          g.gain.setTargetAtTime(0, when + p.attack, dec / 4.6);
+          o.connect(g);
+          g.connect(out);
+          o.start(when);
+          o.stop(Math.min(end, when + dec * 1.15 + 0.05));
+          srcs.push(o);
+        }
+      }
+      if (p.hit) {
+        if (!this.noise) {
+          const len = Math.floor(ctx.sampleRate * 0.08);
+          this.noise = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = this.noise.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        }
+        const n = ctx.createBufferSource();
+        n.buffer = this.noise;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = p.hitHz;
+        bp.Q.value = 1.2;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(p.hit, when);
+        g.gain.setTargetAtTime(0, when, 0.012);
+        n.connect(bp); bp.connect(g); g.connect(out);
+        n.start(when);
+        srcs.push(n);
+      }
+      const v = { srcs, gain: out };
+      this.active.add(v);
+      srcs[0].onended = () => this.active.delete(v);
     },
     stopAll() {
       if (!this.ctx) return;
@@ -732,6 +829,7 @@
       const n = S.notes[k];
       sched.push({ k, t });
       audio.play(n.n, n.o, t, tied.has(k) && prev === k - 1);
+      if (n.k && S.colSound) audio.mark(n.k, t);
       prev = k;
       t += (Q[n.d] / 4) * beat;
     }
@@ -836,6 +934,7 @@
     const next = (cur.k || 0) === m ? 0 : m;
     pushUndo();
     S.notes[k] = { ...cur, k: next };
+    if (next && S.btnSound && S.colSound) audio.mark(next);
     status(next ? `Tanda ${MARKS[next]} pada notasi #${k + 1}` : `Tanda kolotomik notasi #${k + 1} dilepas`);
     changed();
   }
@@ -1209,7 +1308,7 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         notes: S.notes, title: S.title, laras: S.laras, inst: S.inst, tempoMs: S.tempoMs,
-        btnSound: S.btnSound, trueOct: S.trueOct, zoom: S.zoom, fileName: S.fileName, dirty: S.dirty,
+        btnSound: S.btnSound, colSound: S.colSound, colVol: S.colVol, trueOct: S.trueOct, zoom: S.zoom, fileName: S.fileName, dirty: S.dirty,
       }));
     } catch { /* storage penuh/terkunci */ }
   }
@@ -1231,6 +1330,8 @@
     if (Number.isInteger(o.tempoMs) && o.tempoMs >= TEMPO_MIN && o.tempoMs <= TEMPO_MAX && o.tempoMs % TEMPO_STEP === 0) S.tempoMs = o.tempoMs;
     if (typeof o.btnSound === 'boolean') S.btnSound = o.btnSound;
     if (typeof o.trueOct === 'boolean') S.trueOct = o.trueOct;
+    if (typeof o.colSound === 'boolean') S.colSound = o.colSound;
+    if (Number.isFinite(o.colVol)) S.colVol = Math.min(1, Math.max(0, Math.round(o.colVol * 20) / 20));
     if (Number.isFinite(o.zoom)) S.zoom = clampZoom(o.zoom);
     if (typeof o.fileName === 'string') S.fileName = o.fileName;
     // berkas tidak bisa dibuka ulang otomatis, jadi draf yang belum disimpan tetap ditandai kotor
@@ -1331,6 +1432,14 @@
   $('#tempoVal').addEventListener('keydown', (e) => { if (e.key === 'Enter') setTempo(TEMPO_STD); });
   $('#gOn').addEventListener('change', (e) => { S.gOn = e.target.checked; renderUI(); });
   $('#btnSound').addEventListener('change', (e) => { S.btnSound = e.target.checked; persist(); });
+  $('#colSound').addEventListener('change', (e) => { S.colSound = e.target.checked; persist(); renderUI(); });
+  $('#colVol').addEventListener('input', (e) => {
+    S.colVol = Math.min(1, Math.max(0, +e.target.value / 100));
+    $('#colVolVal').textContent = `${Math.round(S.colVol * 100)}%`;
+    persist();
+  });
+  // lepas slider: dengarkan contoh bunyi kempur pada volume baru
+  $('#colVol').addEventListener('change', () => { if (S.btnSound && !player) audio.mark(2); });
   $('#trueOct').addEventListener('change', (e) => {
     if (player || starting) stopPlay();
     S.trueOct = e.target.checked;
@@ -1376,6 +1485,8 @@
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key;
     if (inDialog) return;
+    // panah/Home/End di slider volume dipakai slider itu sendiri
+    if (tgt.matches('input[type=range]') && /^(Arrow|Home$|End$|Page)/.test(e.key)) return;
     if (mod) {
       const lk = k.toLowerCase();
       // undo/redo bawaan dipakai di dalam kolom teks

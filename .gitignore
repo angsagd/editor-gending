@@ -9,3 +9,6 @@
 # Berkas sistem
 .DS_Store
 Thumbs.db
+
+# Arsip zip lokal (mis. untuk unggah ke hosting)
+*.zip

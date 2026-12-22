@@ -205,7 +205,7 @@ Sumber tambahan:
 | Label 4/4 | ada | dihapus; notasi Bali tidak memakai tanda birama [Rai] |
 
 Tambahan berikutnya:
-- **[Pensi]** Kusuma, Sudirga & Diana Putra, jurnal *Pensi* ISI Denpasar, Tabel 1 dan 2 (bersumber Rembang 1985). Isinya: 7 nada pokok (3 ding/ulu, 4 dong/tedong, 5 deng/taleng, 6 deung/suku ilut, 7 dung/suku, 1 dang, 2 daing/pepet), serta simbol "|| … ||" untuk pengulangan lagu.
+- **[Pensi]** I Putu Budi Satya Kusuma, I Komang Sudirga & I Wayan Diana Putra 2023, "Pembelajaran Gamelan Gong Kebyar Berbasis Metode Inovatif Notasi Dingdong pada Sekaa Gong Mredhu Kumara", *Pensi* 3(2), 88–98, ISI Denpasar, [doi:10.59997/pensi.v3i2.1111](https://doi.org/10.59997/pensi.v3i2.1111), Tabel 1 dan 2 (bersumber Rembang 1985). Isinya: 7 nada pokok (3 ding/ulu, 4 dong/tedong, 5 deng/taleng, 6 deung/suku ilut, 7 dung/suku, 1 dang, 2 daing/pepet), serta simbol "|| … ||" untuk pengulangan lagu.
 - **[Ghurnita]** Radha 2023, *Ghurnita* 3(3). Menyebut deung (6) dan daing (2) sebagai nada pemero saih pitu.
 - **[DaMuSc]** "Pelog Saih Pitu Gambang" (Rechberger 2018): 0, 186, 320, 502, 707, 816, 996 cent.
 

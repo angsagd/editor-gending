@@ -188,6 +188,8 @@ dialog li, dialog p { font-size: 14px; line-height: 1.55; }
 .dl-list .na { color: var(--muted); font-size: 12px; }
 .download details { margin: 10px 0; }
 .download summary { cursor: pointer; }
+.berkas-list { max-height: 55vh; overflow-y: auto; }
+.berkas-list .dl-name b { word-break: break-word; }
 .help-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 kbd {
   background: var(--bg); border: 1px solid var(--line); border-bottom-width: 2px;

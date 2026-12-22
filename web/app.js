@@ -51,6 +51,7 @@
   const SHEET_W = 862;
   const TEMPO_MIN = 750, TEMPO_MAX = 2000, TEMPO_STEP = 250, TEMPO_STD = 1000;
   const STORE_KEY = 'gnd-web-draft-v1';
+  const BERKAS_KEY = 'gnd-web-berkas-v1';   // daftar berkas (terpisah dari draf)
   // Tanda kolotomik (Rai, "Tabuh Telu Pegongan", ISI Denpasar, hlm. xix):
   // kempli "–" dan kempur "+" ditaruh di atas nada; nada jatuhnya gong ditulis dalam kurung.
   const MARKS = ['', 'kempli', 'kempur', 'gong'];
@@ -89,7 +90,7 @@
     colSound: true,      // bunyikan kempli/kempur/gong saat diputar
     colVol: 0.8,         // volume tanda kolotomik 0..1
     trueOct: true,       // nada di luar rentang bilah dibunyikan di oktaf aslinya
-    zoom: 1,             // perbesaran tampilan kertas (tidak memengaruhi cetak/PNG)
+    zoom: 1,             // perbesaran tampilan kertas (tidak memengaruhi cetak)
     fileName: null,
     fileHandle: null,
     dirty: false,
@@ -229,8 +230,8 @@
     `<symbol id="${prefix}-${g}" viewBox="0 0 ${GW} ${GH}"><image width="${GW}" height="${GH}" href="${GLYPHS[g]}" xlink:href="${GLYPHS[g]}"/></symbol>`;
 
   // ---------- zoom kertas ----------
-  // Hanya ukuran tampil SVG yang berubah (CSS, lihat .sheet di style.css); isi, cetak, dan
-  // ekspor PNG tidak terpengaruh. Glyph beresolusi 4x sehingga tetap tajam sampai 200%.
+  // Hanya ukuran tampil SVG yang berubah (CSS, lihat .sheet di style.css); isi dan hasil
+  // cetak tidak terpengaruh. Glyph beresolusi 4x sehingga tetap tajam sampai 200%.
   const ZOOM_MIN = 0.5, ZOOM_MAX = 2;
   const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
   const clampZoom = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
@@ -1123,8 +1124,125 @@
     return { doc: { notes, title: parts[1].trim().slice(0, 120), laras }, octFixed };
   }
 
-  const confirmDiscard = () =>
-    !S.dirty || !S.notes.length || confirm('Notasi belum disimpan ke berkas. Lanjutkan tanpa menyimpan?');
+  // Sebelum draf ditinggalkan (Baru, Buka, memuat berkas lain): konfirmasi dulu bila belum disimpan
+  // ke berkas .gnd, lalu, setelah pengguna menekan OK, draf disalin ke daftar Berkas di localStorage.
+  function confirmDiscard() {
+    if (S.dirty && S.notes.length && !confirm('Notasi belum disimpan ke berkas .gnd. Lanjutkan? Notasi ini tetap disalin ke daftar Berkas.')) return false;
+    archiveDraft();
+    return true;
+  }
+
+  // ---------- berkas (salinan draf di localStorage) ----------
+  function readBerkas() {
+    try {
+      const a = JSON.parse(localStorage.getItem(BERKAS_KEY) || '[]');
+      return Array.isArray(a) ? a.filter((b) => b && typeof b.id === 'string' && Array.isArray(b.notes)) : [];
+    } catch { return []; }
+  }
+  function writeBerkas(list) {
+    localStorage.setItem(BERKAS_KEY, JSON.stringify(list));
+  }
+  const berkasSig = (b) => JSON.stringify([b.title || '', b.laras, b.notes]);
+  // nama "Tanpa Judul ##": nomor berikutnya setelah nomor terbesar yang ada
+  function untitledName(list) {
+    let max = 0;
+    for (const b of list) {
+      const m = /^Tanpa Judul (\d+)$/.exec(b.name || '');
+      if (m) max = Math.max(max, +m[1]);
+    }
+    return `Tanpa Judul ${String(max + 1).padStart(2, '0')}`;
+  }
+  // salin draf menjadi berkas baru; draf kosong, atau yang isinya sama persis dengan berkas
+  // yang sudah ada (mis. baru dimuat dari daftar dan belum diubah), tidak disalin lagi
+  function archiveDraft() {
+    if (!S.notes.length && !S.title) return;
+    const list = readBerkas();
+    const doc = {
+      notes: S.notes.map(({ n, o, d, g, k, r }) => ({ n, o, d, g, k: k || 0, r: r || 0 })),
+      title: S.title, laras: S.laras, inst: S.inst, tempoMs: S.tempoMs,
+    };
+    if (list.some((b) => berkasSig(b) === berkasSig(doc))) return;
+    const now = Date.now();
+    list.push({
+      id: `${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      name: S.title.trim() || untitledName(list),
+      ...doc, created: now,
+    });
+    try { writeBerkas(list); } catch { notif('Daftar Berkas penuh: notasi ini tidak dapat disalin. Hapus beberapa berkas lama.'); }
+  }
+
+  const fmtDate = (t) => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function renderBerkas() {
+    const list = readBerkas().sort((a, b) => b.created - a.created);
+    const ul = $('#berkasList');
+    ul.textContent = '';
+    $('#berkasEmpty').hidden = list.length > 0;
+    ul.hidden = !list.length;
+    for (const b of list) {
+      const li = document.createElement('li');
+      const info = document.createElement('div');
+      info.className = 'dl-name';
+      const nm = document.createElement('b');
+      nm.textContent = b.name;
+      const sm = document.createElement('small');
+      sm.textContent = `${b.notes.length} notasi · ${normLaras(b.laras)} · ${fmtDate(b.created)}`;
+      info.append(nm, sm);
+      const load = document.createElement('button');
+      load.className = 'btn';
+      load.textContent = 'Muat';
+      load.dataset.berkasLoad = b.id;
+      const del = document.createElement('button');
+      del.className = 'btn danger';
+      del.textContent = 'Hapus';
+      del.dataset.berkasDel = b.id;
+      li.append(info, load, del);
+      ul.append(li);
+    }
+  }
+  function openBerkas() {
+    renderBerkas();
+    const d = $('#berkasDlg');
+    if (!d.open) d.showModal();
+  }
+  function loadBerkas(id) {
+    const b = readBerkas().find((x) => x.id === id);
+    if (!b) { renderBerkas(); return; }
+    const notes = b.notes.map((x) => (x && Number.isInteger(x.o) ? { ...x, o: clampOct(x.o) } : x));
+    if (firstInvalid(notes) >= 0) { notif('Berkas ini rusak dan tidak dapat dimuat.'); return; }
+    if (!confirmDiscard()) return;
+    if (player || starting) stopPlay();
+    pushUndo();
+    let laras = normLaras(b.laras);
+    if (laras !== 'Gambangan' && hasPemero(notes)) laras = 'Gambangan';
+    Object.assign(S, {
+      notes: notes.map(({ n, o, d, g, k, r }) => ({ n, o, d, g, k: k || 0, r: r || 0 })),
+      title: typeof b.title === 'string' ? b.title.replace(/[;\r\n]/g, '').slice(0, 120) : '',
+      laras, inst: b.inst === 'jublag' ? 'jublag' : 'gangsa',
+      sel: -1, fileName: null, fileHandle: null, gOn: false, dirty: false,
+    });
+    if (Number.isInteger(b.tempoMs) && b.tempoMs >= TEMPO_MIN && b.tempoMs <= TEMPO_MAX) S.tempoMs = b.tempoMs;
+    normalizeGantungan(S.notes);
+    persist();
+    render();
+    $('#berkasDlg').close();
+    status(`Berkas "${b.name}" dimuat`);
+    audio.load(S.inst, S.laras);
+  }
+  function deleteBerkas(id) {
+    const list = readBerkas();
+    const b = list.find((x) => x.id === id);
+    if (!b) { renderBerkas(); return; }
+    if (!confirm(`Hapus berkas "${b.name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+    try { writeBerkas(list.filter((x) => x.id !== id)); } catch { /* */ }
+    renderBerkas();
+    status(`Berkas "${b.name}" dihapus`);
+  }
+  $('#berkasList').addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.berkasLoad) loadBerkas(t.dataset.berkasLoad);
+    else if (t.dataset.berkasDel) deleteBerkas(t.dataset.berkasDel);
+  });
 
   function newFile() {
     if (!confirmDiscard()) return;
@@ -1185,7 +1303,7 @@
   }
 
   let saving = false;
-  async function saveFile(forceAs = false) {
+  async function saveFile() {
     if (saving) return;
     saving = true;
     const version = editVersion;
@@ -1195,7 +1313,7 @@
       let done = false;
       if (window.showSaveFilePicker) {
         try {
-          let h = forceAs ? null : S.fileHandle;
+          let h = S.fileHandle;
           if (h) {
             try { await writeHandle(h, text); done = true; } catch (e) {
               if (e.name === 'AbortError') throw e;
@@ -1244,32 +1362,6 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }
-
-  async function exportPNG() {
-    if (!ready) return;
-    if (!S.notes.length && !S.title) { notif('Lembar notasi masih kosong.'); return; }
-    const svg = buildSVG({ clean: true });
-    const img = new Image();
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-    try {
-      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
-      const scale = 2;
-      const c = document.createElement('canvas');
-      c.width = SHEET_W * scale;
-      c.height = Math.round((img.naturalHeight || img.height) * scale);
-      const g = c.getContext('2d');
-      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-      g.scale(scale, scale);
-      g.drawImage(img, 0, 0);
-      const blob = await new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('kanvas kosong'))), 'image/png'));
-      download(blob, `${safeFileBase(S.title, 'notasi')}.png`);
-      status('Gambar diekspor');
-    } catch {
-      notif('Gagal mengekspor gambar.');
-    } finally {
-      URL.revokeObjectURL(url);
-    }
   }
 
   // Lembar cetak dipecah per baris notasi: setiap baris menjadi SVG sendiri yang memotong
@@ -1343,9 +1435,8 @@
   const actions = {
     new: newFile,
     open: openFile,
-    save: () => saveFile(false),
-    saveas: () => saveFile(true),
-    png: exportPNG,
+    save: () => saveFile(),
+    berkas: openBerkas,
     print: printSheet,
     undo, redo,
     help: openHelp,
@@ -1540,7 +1631,7 @@
       // undo/redo bawaan dipakai di dalam kolom teks
       if (!inText && lk === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
       else if (!inText && lk === 'y') { e.preventDefault(); redo(); }
-      else if (lk === 's') { e.preventDefault(); title.blur(); saveFile(e.shiftKey); }
+      else if (lk === 's') { e.preventDefault(); title.blur(); saveFile(); }
       else if (lk === 'o') { e.preventDefault(); openFile(); }
       else if (lk === 'p') { e.preventDefault(); title.blur(); printSheet(); }
       else if (lk === 'n' && e.altKey) { e.preventDefault(); newFile(); }

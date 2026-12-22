@@ -31,9 +31,8 @@
     <button data-act="new" title="Berkas baru (Ctrl+Alt+N)">Baru</button>
     <button data-act="open" title="Buka berkas .gnd (Ctrl+O)">Buka</button>
     <button data-act="save" title="Simpan (Ctrl+S)">Simpan</button>
-    <button data-act="saveas" title="Simpan sebagai (Ctrl+Shift+S)">Simpan Sebagai</button>
+    <button data-act="berkas" title="Daftar berkas yang tersimpan di browser ini">Berkas</button>
     <span class="sep"></span>
-    <button data-act="png" title="Ekspor gambar PNG">Ekspor PNG</button>
     <button data-act="print" title="Cetak notasi (Ctrl+P)">Cetak</button>
     <span class="sep"></span>
     <button data-act="undo" title="Batalkan (Ctrl+Z)">↶<span class="m-only"> Batalkan</span></button>
@@ -225,7 +224,8 @@
         <li>Laras <b>Gambangan</b> (pelog saih pitu) menambah nada pemero deung (suku ilut) dan daing (pepet). Setiap baris memakai 7 huruf, urut ding, dong, deng, deung, dung, dang, daing: <kbd>q</kbd>–<kbd>u</kbd> tinggi, <kbd>a</kbd>–<kbd>j</kbd> sedang, <kbd>z</kbd>–<kbd>m</kbd> rendah.</li>
         <li>Laras: <kbd>,</kbd> Pelog · <kbd>.</kbd> Slendro · <kbd>/</kbd> Gambangan. Instrumen: <kbd>;</kbd> gangsa · <kbd>'</kbd> jublag.</li>
         <li><kbd>Ctrl</kbd>+<kbd>S</kbd> simpan · <kbd>Ctrl</kbd>+<kbd>O</kbd> buka.</li>
-        <li>Zoom kertas 50%–200%: <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd>, <kbd>Ctrl</kbd>+<kbd>0</kbd> kembali ke 100%, atau <kbd>Ctrl</kbd>+scroll di atas kertas (di Mac: <kbd>Cmd</kbd>). Tombolnya ada di pojok kanan bawah, termasuk <b>Paskan</b> untuk menyesuaikan lebar kertas ke layar. Zoom tidak mengubah hasil cetak dan ekspor PNG.</li>
+        <li><b>Berkas</b>: setiap kali menekan <b>Baru</b>, <b>Buka</b>, atau memuat berkas lain, notasi yang sedang dikerjakan disalin ke daftar Berkas di browser ini. Judul gending menjadi nama berkas. Dari menu <b>Berkas</b>, salinan itu bisa dimuat lagi atau dihapus.</li>
+        <li>Zoom kertas 50%–200%: <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd>, <kbd>Ctrl</kbd>+<kbd>0</kbd> kembali ke 100%, atau <kbd>Ctrl</kbd>+scroll di atas kertas (di Mac: <kbd>Cmd</kbd>). Tombolnya ada di pojok kanan bawah, termasuk <b>Paskan</b> untuk menyesuaikan lebar kertas ke layar. Zoom tidak mengubah hasil cetak.</li>
       </ul>
       <h3>Format berkas</h3>
       <p>Berkas <code>.gnd</code> kompatibel dengan aplikasi GND Bali (Windows):
@@ -234,6 +234,14 @@
       <p class="note">Draf tersimpan otomatis di peramban ini.</p>
     </section>
   </div>
+  <form method="dialog"><button class="btn">Tutup</button></form>
+</dialog>
+
+<dialog id="berkasDlg" class="about berkas" aria-labelledby="berkasTitle">
+  <h2 id="berkasTitle">Berkas</h2>
+  <p class="note">Data hanya ada di browser ini, dan ikut hilang bila data situs dihapus.</p>
+  <ul class="dl-list berkas-list" id="berkasList"></ul>
+  <p class="note" id="berkasEmpty" hidden>Belum ada berkas.</p>
   <form method="dialog"><button class="btn">Tutup</button></form>
 </dialog>
 

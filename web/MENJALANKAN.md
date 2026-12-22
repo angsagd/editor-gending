@@ -55,18 +55,18 @@ Server statis apa pun bisa dipakai, asalkan akarnya folder `web/`. Contoh:
 
 ## Browser yang didukung
 
-Semua fitur menulis, memutar, ekspor PNG, dan cetak berjalan di keempat browser. Yang berbeda hanya cara **menyimpan**:
+Semua fitur menulis, memutar, cetak, dan daftar **Berkas** berjalan di keempat browser. Yang berbeda hanya cara **menyimpan** ke `.gnd`:
 
-| Browser | Simpan (`Ctrl+S`) | Simpan Sebagai |
-|---|---|---|
-| Chrome / Edge (desktop) | Menimpa berkas yang sedang dibuka langsung | Dialog simpan berkas |
-| Firefox / Safari | Mengunduh berkas `.gnd` ke folder unduhan | Sama, mengunduh berkas baru |
+| Browser | Simpan (`Ctrl+S`) |
+|---|---|
+| Chrome / Edge (desktop) | Pertama kali membuka dialog simpan; berikutnya menimpa berkas yang sama langsung |
+| Firefox / Safari | Mengunduh berkas `.gnd` ke folder unduhan |
 
 Catatan:
 
 - **Suara** baru aktif setelah klik atau tombol pertama, karena browser melarang suara otomatis. Jika tidak ada bunyi, klik sekali di halaman lalu tekan Spasi.
 - **Draf** tersimpan otomatis di browser (localStorage) dan dipulihkan saat halaman dibuka lagi. Draf terikat pada alamat: `http://127.0.0.1:8765` dan `http://localhost:8765` dianggap dua tempat berbeda, jadi pakai alamat yang sama setiap kali.
-- Draf bukan pengganti berkas. Simpan karya ke `.gnd` secara berkala.
+- Draf dan daftar **Berkas** bukan pengganti berkas `.gnd`. Keduanya ikut hilang bila data situs di browser dihapus, jadi simpan karya ke `.gnd` secara berkala.
 
 ## Memakai dari perangkat lain (tablet, HP) di jaringan yang sama
 

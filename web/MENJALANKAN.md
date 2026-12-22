@@ -94,6 +94,7 @@ Folder `web/` bisa diunggah apa adanya ke hosting statis mana pun (GitHub Pages,
     3. Unggah `latest.json` yang baru.
   - Bila installer ingin disajikan dari hosting sendiri, jalankan `npm run publish-web` tanpa `--base`. Perintah ini menyalin installer ke `download/`, lalu installer harus ikut diunggah.
 - Setelah mengganti glyph, suara, atau ikon, naikkan `VERSION` di `sw.js` agar pengguna PWA mendapat aset baru.
+- Saat merilis versi baru, naikkan juga nomor di `version.json` dan `APP_VERSION` di `app.js`. Dengan begitu, **Tentang → Periksa pembaruan** dan pemberitahuan otomatis tahu bahwa ada versi baru.
 
 Berkas `jalankan.bat`, `jalankan.command`, `README.md`, dan `MENJALANKAN.md` tidak dibutuhkan di hosting dan boleh tidak diunggah.
 

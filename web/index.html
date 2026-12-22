@@ -243,8 +243,20 @@
   <form method="dialog"><button class="btn">Tutup</button></form>
 </dialog>
 
+<dialog id="updateDlg" class="about update" aria-labelledby="updTitle">
+  <h2 id="updTitle">Pembaruan</h2>
+  <p id="updState" role="status" aria-live="polite"></p>
+  <progress id="updProg" hidden></progress>
+  <div class="dl-row">
+    <button class="btn accent" id="updGo" type="button" hidden>Perbarui sekarang</button>
+    <a class="btn" id="updPage" target="_blank" rel="noopener" hidden>Lihat perubahan</a>
+  </div>
+  <form method="dialog"><button class="btn">Tutup</button></form>
+</dialog>
+
 <dialog id="aboutDlg" class="about">
   <h2>Tentang GND Bali</h2>
+  <div class="dl-row ver-row"><span>Versi <b id="appVersion"></b></span><button class="btn" type="button" data-act="update">Periksa pembaruan</button></div>
   <p><b>Editor Notasi Gending Bali</b> versi web adalah hasil <i>re-create</i> oleh <b>Gde Sastrawangsa</b> pada tahun 2026.</p>
   <p>Aplikasi ini dibuat ulang dari aplikasi desktop <i>Editor Notasi Gending Bali</i> (Windows) yang disusun pada tahun 2014 oleh <b>I Made Gede Yudiyana</b> untuk skripsi di <b>ITB STIKOM Bali</b>.</p>
   <h3>Penyesuaian teori saat re-create</h3>

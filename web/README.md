@@ -61,6 +61,17 @@ Aplikasi ini tersedia dalam tiga bentuk dengan isi editor yang sama:
 
 **Versi desktop** dibuat dengan Electron dari folder `web/` yang sama. Kode dan cara build-nya ada di folder `desktop/` (tidak disertakan di repositori). Di versi desktop, menu Download dan service worker tidak dipakai, dan berkas `.gnd` bisa dibuka dengan klik dua kali.
 
+**Periksa pembaruan** ada di modal **Tentang**, di samping nomor versi. Beberapa detik setelah aplikasi dibuka, pembaruan juga diperiksa diam-diam, dan pemberitahuan muncul bila ada versi baru.
+- **Web/PWA:** `version.json` di server dibandingkan dengan `APP_VERSION` di `app.js`. Bila versi di server lebih baru, **Perbarui sekarang** memperbarui service worker, menunggu semua aset baru terunduh, lalu memuat ulang halaman.
+- **Desktop:** proses utama Electron (`desktop/updater.js`) memeriksa rilis terbaru di GitHub, lalu mengunduh installer untuk sistem itu. Checksum installer dicocokkan dengan `SHA256SUMS.txt` di rilis sebelum dipasang:
+  - **Windows:** installer berjalan senyap dan membuka aplikasi lagi.
+  - **macOS:** `GND Bali.app` diganti dari `.dmg`, lalu aplikasi dijalankan ulang. Bila folder aplikasi tidak bisa ditulisi, `.dmg` dibuka untuk dipasang manual.
+  - **AppImage:** berkasnya diganti, lalu aplikasi dijalankan ulang.
+  - **.deb:** dipasang dengan `pkexec`, yang meminta kata sandi admin. Bila gagal, paket dibuka di aplikasi pemasang.
+
+  Di macOS ada juga menu **GND Bali → Periksa Pembaruan…**.
+- **Saat merilis versi baru,** samakan nomor versi di tiga tempat: `APP_VERSION` di `app.js`, `version.json`, dan `desktop/package.json`. Naikkan juga `VERSION` di `sw.js`. Unggah `SHA256SUMS.txt` bersama installer ke rilis GitHub.
+
 Ikon aplikasi (aksara ᬕ di kotak emas, sama dengan logo di kepala halaman) ada di `assets/icons/`. Ikon itu dibuat dari font Noto Serif Balinese; sumber 1024 px-nya ada di `re-tools/app-icon-1024.png`.
 
 ## Fitur (setara aplikasi asli)

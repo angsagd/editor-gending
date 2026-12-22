@@ -50,6 +50,7 @@
   const GW = 21, GH = 38;       // ukuran glyph
   const SHEET_W = 862;
   const TEMPO_MIN = 750, TEMPO_MAX = 2000, TEMPO_STEP = 250, TEMPO_STD = 1000;
+  const APP_VERSION = '1.3.0';           // samakan dengan version.json dan desktop/package.json
   const STORE_KEY = 'gnd-web-draft-v1';
   const BERKAS_KEY = 'gnd-web-berkas-v1';   // daftar berkas (terpisah dari draf)
   // Tanda kolotomik (Rai, "Tabuh Telu Pegongan", ISI Denpasar, hlm. xix):
@@ -1442,6 +1443,7 @@
     help: openHelp,
     about: () => { const d = $('#aboutDlg'); if (!d.open) d.showModal(); },
     download: openDownload,
+    update: openUpdate,
     delete: deleteNote,
     deselect: () => select(-1),
     play: startPlay,
@@ -1781,6 +1783,133 @@
     loadDownloads();
     if (!d.open) d.showModal();
   }
+  // ---------- pembaruan ----------
+  // Desktop: rilis terbaru di GitHub diperiksa, diunduh, diverifikasi, lalu dipasang oleh proses
+  // utama Electron (desktop/updater.js). Web/PWA: version.json di server dibandingkan dengan
+  // APP_VERSION; bila lebih baru, service worker diperbarui lalu halaman dimuat ulang.
+  const newerThan = (a, b) => {
+    const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+    for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+    return false;
+  };
+  const currentVersion = () => (IS_DESKTOP && window.gndDesktop.version) || APP_VERSION;
+  $('#appVersion').textContent = currentVersion();
+  let updBusy = false;
+  function updUI({ text, prog, go, page }) {
+    if (text !== undefined) $('#updState').textContent = text;
+    const p = $('#updProg');
+    p.hidden = prog === undefined || prog === null;
+    if (prog === -1) p.removeAttribute('value'); else if (prog != null) p.value = prog;
+    const g = $('#updGo');
+    g.hidden = !go;
+    if (go) g.textContent = go;
+    const a = $('#updPage');
+    a.hidden = !page;
+    if (page) a.href = page;
+  }
+  async function latestWebVersion() {
+    const r = await fetch('version.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const v = (await r.json()).version;
+    if (!/^\d+\.\d+\.\d+$/.test(v)) throw new Error('versi tidak dikenali');
+    return v;
+  }
+  let updAction = null;
+  async function checkUpdate() {
+    if (updBusy) return;
+    updBusy = true;
+    updAction = null;
+    updUI({ text: 'Memeriksa pembaruan…', prog: -1 });
+    try {
+      if (IS_DESKTOP) {
+        const r = await window.gndDesktop.update.check();
+        if (r.error) { updUI({ text: `Tidak dapat memeriksa pembaruan: ${r.error}. Pastikan tersambung ke internet.`, page: r.page }); return; }
+        if (!r.newer) { updUI({ text: `Sudah versi terbaru (${r.current}).`, page: r.page }); return; }
+        if (!r.asset) { updUI({ text: `Versi ${r.latest} tersedia, tetapi installer untuk sistem ini belum ada. Unduh dari halaman rilis.`, page: r.page }); return; }
+        updAction = installDesktopUpdate;
+        updUI({ text: `Versi ${r.latest} tersedia (sekarang ${r.current}). Installer ${fmtSize(r.asset.size)} akan diunduh, diperiksa, lalu dipasang. Aplikasi dibuka ulang sesudahnya; draf notasi tetap tersimpan.`, go: 'Perbarui sekarang', page: r.page });
+        return;
+      }
+      const v = await latestWebVersion();
+      const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+      if (!newerThan(v, APP_VERSION)) {
+        reg?.update().catch(() => {});
+        updUI({ text: `Sudah versi terbaru (${APP_VERSION}).` });
+        return;
+      }
+      updAction = () => applyWebUpdate(reg, v);
+      updUI({ text: `Versi ${v} tersedia (sekarang ${APP_VERSION}). Pembaruan diunduh lalu halaman dimuat ulang; draf notasi tetap tersimpan.`, go: 'Perbarui sekarang' });
+    } catch (e) {
+      updUI({ text: `Tidak dapat memeriksa pembaruan (${e.message || e}). Pastikan tersambung ke internet.` });
+    } finally {
+      updBusy = false;
+    }
+  }
+  // tunggu service worker baru selesai memasang (mengunduh semua aset) lalu aktif
+  function waitForWorker(reg, ms = 120000) {
+    return new Promise((res) => {
+      const done = () => { clearTimeout(t); res(); };
+      const t = setTimeout(done, ms);
+      const watch = (w) => {
+        if (!w) return false;
+        if (w.state === 'activated') { done(); return true; }
+        w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') done(); });
+        return true;
+      };
+      if (watch(reg.installing) || watch(reg.waiting)) return;
+      reg.addEventListener('updatefound', () => watch(reg.installing), { once: true });
+    });
+  }
+  async function applyWebUpdate(reg, v) {
+    updBusy = true;
+    updUI({ text: `Mengunduh versi ${v}…`, prog: -1 });
+    try {
+      if (reg) {
+        const wait = waitForWorker(reg);
+        await reg.update();
+        await wait;
+      }
+      persist();
+      updUI({ text: `Versi ${v} terpasang. Memuat ulang…`, prog: 1 });
+      setTimeout(() => location.reload(), 500);
+    } catch (e) {
+      updBusy = false;
+      updUI({ text: `Pembaruan gagal (${e.message || e}). Coba lagi nanti.` });
+    }
+  }
+  async function installDesktopUpdate() {
+    updBusy = true;
+    persist();
+    updUI({ text: 'Mengunduh pembaruan…', prog: 0 });
+    const r = await window.gndDesktop.update.install();
+    if (r.error) { updBusy = false; updUI({ text: `Pembaruan gagal: ${r.error}. Anda bisa mengunduh installer dari halaman rilis.`, page: r.page }); return; }
+    if (r.manual) { updBusy = false; updUI({ text: r.message }); return; }
+    updUI({ text: r.quit ? 'Installer berjalan. Aplikasi akan ditutup dan dibuka lagi setelah terpasang…' : 'Pembaruan terpasang. Aplikasi dibuka ulang…', prog: 1 });
+  }
+  if (IS_DESKTOP && window.gndDesktop.update) {
+    window.gndDesktop.update.onProgress(({ phase, got, total }) => {
+      if (phase === 'download') updUI({ text: `Mengunduh pembaruan… ${fmtSize(got)}${total ? ` dari ${fmtSize(total)}` : ''}`, prog: total ? got / total : -1 });
+      else if (phase === 'install') updUI({ text: 'Checksum cocok. Memasang pembaruan…', prog: -1 });
+    });
+    window.gndDesktop.update.onAvailable((r) => notif(`Versi ${r.latest} tersedia. Buka Tentang → Periksa pembaruan untuk memperbarui.`, 'info'));
+    window.gndDesktop.update.onOpen(() => openUpdate());
+  }
+  $('#updGo').addEventListener('click', () => { if (!updBusy && updAction) updAction(); });
+  function openUpdate() {
+    $('#aboutDlg').open && $('#aboutDlg').close();
+    const d = $('#updateDlg');
+    if (!d.open) d.showModal();
+    if (!updBusy) checkUpdate();
+  }
+  // web/PWA: beri tahu bila ada versi baru di server (sekali, beberapa detik setelah dibuka)
+  if (!IS_DESKTOP && location.protocol.startsWith('http')) {
+    setTimeout(() => {
+      latestWebVersion().then((v) => {
+        if (newerThan(v, APP_VERSION)) notif(`Versi ${v} tersedia. Buka Tentang → Periksa pembaruan untuk memperbarui.`, 'info');
+      }).catch(() => {});
+    }, 5000);
+  }
+
   if (IS_DESKTOP) {
     $('#downloadMenu')?.remove();
     $('#downloadDlg')?.remove();

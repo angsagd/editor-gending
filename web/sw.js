@@ -6,7 +6,7 @@
  *  - share.php: selalu dari jaringan, tidak di-cache.
  *  - download/: tidak pernah di-cache (berkas installer desktop berukuran besar).
  */
-const VERSION = 'gnd-2026-12-22-4';
+const VERSION = 'gnd-2026-12-22-5';
 
 const CORE = ['./', 'index.html', 'app.js', 'style.css', 'manifest.webmanifest', 'version.json'];
 const ICONS = ['icon-192', 'icon-512', 'maskable-192', 'maskable-512', 'apple-touch-icon', 'favicon-32']

@@ -59,7 +59,7 @@
     }
     return null;
   };
-  const APP_VERSION = '1.4.0';           // samakan dengan version.json dan desktop/package.json
+  const APP_VERSION = '1.5.0';           // versi web: samakan dengan version.json (desktop punya nomor sendiri di desktop/package.json)
   const STORE_KEY = 'gnd-web-draft-v1';
   const BERKAS_KEY = 'gnd-web-berkas-v1';   // daftar berkas (terpisah dari draf)
   // Tanda kolotomik (Rai, "Tabuh Telu Pegongan", ISI Denpasar, hlm. xix):

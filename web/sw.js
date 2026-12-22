@@ -3,9 +3,10 @@
  * dipasang, sehingga editor bisa dipakai tanpa internet.
  *  - index.html, app.js, style.css, manifest: jaringan dulu (pembaruan langsung terpakai), cache bila luring.
  *  - assets/: cache dulu. NAIKKAN VERSION setiap kali glyph/suara/ikon diganti.
+ *  - share.php: selalu dari jaringan, tidak di-cache.
  *  - download/: tidak pernah di-cache (berkas installer desktop berukuran besar).
  */
-const VERSION = 'gnd-2026-12-22-3';
+const VERSION = 'gnd-2026-12-22-4';
 
 const CORE = ['./', 'index.html', 'app.js', 'style.css', 'manifest.webmanifest', 'version.json'];
 const ICONS = ['icon-192', 'icon-512', 'maskable-192', 'maskable-512', 'apple-touch-icon', 'favicon-32']
@@ -46,7 +47,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length);
-  if (path.startsWith('download/')) return;                       // installer: langsung dari jaringan
+  if (path.startsWith('download/') || path === 'share.php') return;   // langsung dari jaringan
 
   if (path.startsWith('assets/')) {
     e.respondWith((async () => {

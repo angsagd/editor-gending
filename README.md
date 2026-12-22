@@ -15,7 +15,7 @@ Aplikasi ini bisa dipakai di browser, dipasang sebagai aplikasi (PWA) yang tetap
 | [Reverse engineering](#reverse-engineering-aplikasi-asli) (di bawah) | Analisis aplikasi desktop asli: isi installer, arsitektur, format notasi dan berkas `.gnd`, audio, glyph, bug, dan verifikasi teori |
 
 Isi repositori:
-- `web/`: seluruh aplikasi (HTML, CSS, JS, glyph, dan sampel suara). Tidak perlu build; cukup disajikan lewat server HTTP statis.
+- `web/`: seluruh aplikasi (HTML, CSS, JS, glyph, dan sampel suara). Tidak perlu build; cukup disajikan lewat server HTTP statis. Fitur Share memerlukan PHP (`share.php`, menyimpan ke `web/data/`).
 - `web/download/`: tempat installer desktop dan `latest.json` saat di-hosting. Folder ini sengaja kosong di repositori.
 
 ## Lisensi

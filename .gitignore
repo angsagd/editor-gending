@@ -6,6 +6,10 @@
 /web/download/*
 !/web/download/.gitkeep
 
+# Gending yang di-share pengguna (dibuat share.php); hanya .htaccess yang ikut
+/web/data/*
+!/web/data/.htaccess
+
 # Berkas sistem
 .DS_Store
 Thumbs.db

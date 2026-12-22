@@ -35,7 +35,7 @@ Aplikasi ini harus dibuka lewat server HTTP, bukan `file://`, karena glyph dan a
 python3 -m http.server 8765 --bind 127.0.0.1 --directory web
 ```
 
-Lalu buka http://127.0.0.1:8765. Folder `web/` bisa langsung di-hosting di hosting statis mana pun.
+Lalu buka http://127.0.0.1:8765. Folder `web/` bisa langsung di-hosting di hosting statis mana pun. Fitur **Share** memerlukan PHP: jalankan `php -S 127.0.0.1:8765 -t web` sebagai gantinya.
 
 Petunjuk lengkap (klik dua kali `jalankan.bat` / `jalankan.command`, browser yang didukung, akses dari tablet, hosting, dan mengatasi masalah) ada di [MENJALANKAN.md](MENJALANKAN.md).
 
@@ -94,6 +94,12 @@ Ikon aplikasi (aksara ᬕ di kotak emas, sama dengan logo di kepala halaman) ada
   - **Yang tidak disalin:** notasi kosong, dan notasi yang isinya sama persis dengan berkas yang sudah ada (mis. baru dimuat dari daftar dan belum diubah).
   - **Menu Berkas:** membuka daftar yang diurutkan dari yang terbaru. Setiap berkas bisa **dimuat** sebagai draf atau **dihapus** (dengan konfirmasi).
   - **Batasan:** data hanya ada di browser itu, dan ikut hilang bila data situs dihapus.
+- **Share** (ikon di paling kanan header; hanya versi web/PWA, tidak ada di versi desktop):
+  - **Membagikan:** gending (judul, laras, instrumen, tempo, dan semua notasi) dikirim ke `share.php` dan disimpan sebagai `data/<8 huruf kecil acak>.json`. Alamat browser berubah menjadi `/#/abcdefgh`, dan link-nya disalin ke clipboard.
+  - **Isi link tidak pernah berubah.** Bila gending diubah, alamat langsung dibersihkan, dan share berikutnya mendapat nama baru. Share tanpa perubahan memakai link yang sama.
+  - **Membuka link:** router membaca hash, lalu mengambil isi dari `share.php?id=abcdefgh`. Notasi yang sedang dikerjakan disalin dulu ke Berkas.
+  - **Alamat juga dibersihkan** saat memakai Baru, Buka, Simpan, atau memuat dari Berkas.
+  - **Batasan:** perlu server dengan PHP 7.2+ dan internet. Siapa pun yang punya link bisa membukanya. Belum ada penghapusan, masa berlaku, atau pembatasan jumlah share. Ukuran dibatasi 512 KB dan 10.000 notasi.
 - **Tombol nada mengikuti laras:** 3×2 untuk Pelog/Slendro (6 tombol) dan 4×2 untuk Gambangan (8 tombol).
 - **Tampilan mobile** berlaku untuk lebar layar di bawah 768 px, atau tinggi di bawah 540 px (ponsel melintang). PC dan tablet melintang tetap seperti biasa.
   - Header hanya berisi tombol ☰ dan subjudul. Logo, menu, dan nama berkas pindah ke laci samping (offcanvas) yang ditutup dengan Esc, ketuk area gelap, atau memilih menu.
@@ -174,6 +180,7 @@ Pengujian terakhir: **19 Desember 2026**, versi dengan aksara 4× dan zoom 50–
 | Bunyi kolotomik (20 Des) | Kempli/kempur/gong berbunyi tepat pada waktu notasi bertanda (detik 0, 3, 5 / 2 / 7 pada 60 BPM); gong tetap berdengung setelah lagu selesai; puncak sinyal 0,86 setelah limiter (sebelumnya 1,27 tanpa tanda, artinya clipping); volume 0% dan kotak centang mati sama-sama tanpa bunyi tanda; slider nonaktif saat dimatikan; pengaturan tersimpan di draf; tombol ■ menghentikan dengungan gong; memasang tanda membunyikan contoh; panah di slider tidak mengubah oktaf; undo mengembalikan tanda | ✅ |
 | Simpan | Ctrl+S pertama membuka dialog; Simpan berikutnya menimpa berkas yang sama tanpa dialog; dialog dibatalkan → tetap "belum disimpan"; tanpa File System Access → diunduh; isi berkas sesuai format | ✅ |
 | Buka | Konfirmasi bila ada perubahan; tanda kolotomik/ulang/gantungan terbaca; oktaf 1/5 lama disesuaikan ke rendah/tinggi dengan pemberitahuan; format asli 3 bagian dengan CRLF; input file biasa sebagai cadangan | ✅ |
+| Share (22 Des) | **Server:** simpan dan baca kembali (termasuk aksara dan tanda kutip); nama yang sudah ada tidak ditimpa (tabrakan dipaksa); nama tidak valid, isi rusak, kiriman terlalu besar, metode lain, dan folder tanpa izin tulis ditolak dengan pesan. **Browser:** share mengubah alamat dan menyalin link; share tanpa perubahan → link sama; edit notasi atau tempo → alamat bersih, lalu share → nama baru; zoom tidak membersihkan alamat; Baru, Buka, Simpan, dan Muat berkas membersihkan alamat; membuka link menyalin draf lama ke Berkas; muat ulang halaman tidak membuat salinan; mengedit saat memuat membatalkan pemuatan; link salah atau tidak ada, server mati, dan server tanpa PHP → pesan yang jelas. Tombol tampil di 375×812 dan 812×375 tanpa gulir horizontal | ✅ |
 | Berkas rusak | Ditolak dengan pesan: ekstensi bukan `.gnd`, kode notasi salah, durasi tidak pas ketukan, deung di laras Pelog, struktur salah, tanda merujuk notasi yang tidak ada | ✅ |
 | Cetak | Per baris (`print-row`, lebar 862) tanpa kursor/pilihan/pudar; tampilan editor pulih setelah cetak | ✅ |
 | Zoom | Langkah 100→200% dengan tombol + nonaktif di 200%, minimum 50% dengan tombol − nonaktif; lebar kertas tepat 2× di 200%; Ctrl/Cmd `+` `=` `−` `0` (tidak ikut memasang kempur/kempli/gong); Ctrl+scroll memperbesar dan scroll biasa tidak; klik persentase kembali ke 100%; Paskan memuatkan kertas di layar; klik memilih notasi yang tepat di 200%; aksara tetap tajam | ✅ |

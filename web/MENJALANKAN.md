@@ -96,6 +96,12 @@ Folder `web/` bisa diunggah apa adanya ke hosting statis mana pun (GitHub Pages,
 - Setelah mengganti glyph, suara, atau ikon, naikkan `VERSION` di `sw.js` agar pengguna PWA mendapat aset baru.
 - Saat merilis versi baru, naikkan juga nomor di `version.json` dan `APP_VERSION` di `app.js`. Dengan begitu, **Tentang → Periksa pembaruan** dan pemberitahuan otomatis tahu bahwa ada versi baru.
 
+- Untuk fitur **Share**, hosting harus mendukung **PHP 7.2+** (di hosting statis, tombolnya hanya menampilkan pesan galat):
+  - Unggah `share.php` dan folder `data/` beserta `.htaccess` di dalamnya (berkas tersembunyi). Bila tertinggal, `share.php` membuatnya sendiri.
+  - Folder `data/` harus bisa ditulisi PHP (biasanya izin `755`).
+  - **Jangan menghapus atau menimpa folder `data/` di hosting saat mengunggah versi baru**: semua gending yang sudah di-share ada di sana. Cadangkan secara berkala.
+  - Di server Nginx, `.htaccess` tidak berlaku; blokir akses langsung ke `/data/` di konfigurasi server.
+
 Berkas `jalankan.bat`, `jalankan.command`, `README.md`, dan `MENJALANKAN.md` tidak dibutuhkan di hosting dan boleh tidak diunggah.
 
 ---
@@ -110,6 +116,7 @@ Berkas `jalankan.bat`, `jalankan.command`, `README.md`, dan `MENJALANKAN.md` tid
 | Tidak ada suara | Klik sekali di halaman dulu; periksa volume dan tab browser tidak dibisukan; periksa sakelar **Suara tombol notasi** di panel (hanya untuk bunyi saat menekan tombol). |
 | Perubahan kode tidak terlihat | Browser memakai salinan lama. Muat ulang paksa: `Ctrl+Shift+R` (Windows/Linux) atau `Cmd+Shift+R` (macOS). |
 | Draf lama hilang | Alamat berbeda dari sebelumnya (lihat catatan draf), atau data situs browser dihapus. |
+| Share gagal: "perlu PHP" | Server yang dipakai tidak menjalankan PHP, misalnya server Python dari Cara 1 dan 2. Jalankan `php -S 127.0.0.1:8765 -t web`. |
 | Simpan selalu mengunduh berkas | Normal di Firefox/Safari, atau bila dibuka lewat alamat IP tanpa HTTPS. Pakai Chrome/Edge di `127.0.0.1` untuk menimpa berkas langsung. |
 
 ## Memeriksa berkas untuk aplikasi Windows lama

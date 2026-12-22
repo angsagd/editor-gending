@@ -1177,22 +1177,25 @@
     return `Tanpa Judul ${String(max + 1).padStart(2, '0')}`;
   }
   // salin draf menjadi berkas baru; draf kosong, atau yang isinya sama persis dengan berkas
-  // yang sudah ada (mis. baru dimuat dari daftar dan belum diubah), tidak disalin lagi
+  // yang sudah ada (mis. baru dimuat dari daftar dan belum diubah), tidak disalin lagi. Hasil false = daftar penuh, draf tidak tersalin.
   function archiveDraft() {
-    if (!S.notes.length && !S.title) return;
+    if (!S.notes.length && !S.title) return true;
     const list = readBerkas();
     const doc = {
       notes: S.notes.map(cleanNote),
       title: S.title, laras: S.laras, inst: S.inst, bpm: S.bpm,
     };
-    if (list.some((b) => berkasSig(b) === berkasSig(doc))) return;
+    if (list.some((b) => berkasSig(b) === berkasSig(doc))) return true;
     const now = Date.now();
     list.push({
       id: `${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       name: S.title.trim() || untitledName(list),
       ...doc, created: now,
     });
-    try { writeBerkas(list); } catch { notif('Daftar Berkas penuh: notasi ini tidak dapat disalin. Hapus beberapa berkas lama.'); }
+    try { writeBerkas(list); return true; } catch {
+      notif('Daftar Berkas penuh: notasi ini tidak dapat disalin. Hapus beberapa berkas lama.');
+      return false;
+    }
   }
 
   const fmtDate = (t) => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1228,12 +1231,8 @@
     const d = $('#berkasDlg');
     if (!d.open) d.showModal();
   }
-  function loadBerkas(id) {
-    const b = readBerkas().find((x) => x.id === id);
-    if (!b) { renderBerkas(); return; }
-    const notes = b.notes.map((x) => (x && Number.isInteger(x.o) ? { ...x, o: clampOct(x.o) } : x));
-    if (firstInvalid(notes) >= 0) { notif('Berkas ini rusak dan tidak dapat dimuat.'); return; }
-    if (!confirmDiscard()) return;
+  // ganti isi editor dengan dokumen {title, laras, inst, bpm} + notasi yang sudah divalidasi
+  function applyDoc(b, notes) {
     if (player || starting) stopPlay();
     pushUndo();
     let laras = normLaras(b.laras);
@@ -1248,9 +1247,18 @@
     normalizeGantungan(S.notes);
     persist();
     render();
+    audio.load(S.inst, S.laras);
+  }
+  function loadBerkas(id) {
+    const b = readBerkas().find((x) => x.id === id);
+    if (!b) { renderBerkas(); return; }
+    const notes = b.notes.map((x) => (x && Number.isInteger(x.o) ? { ...x, o: clampOct(x.o) } : x));
+    if (firstInvalid(notes) >= 0) { notif('Berkas ini rusak dan tidak dapat dimuat.'); return; }
+    if (!confirmDiscard()) return;
+    applyDoc(b, notes);
+    clearUrl();
     $('#berkasDlg').close();
     status(`Berkas "${b.name}" dimuat`);
-    audio.load(S.inst, S.laras);
   }
   function deleteBerkas(id) {
     const list = readBerkas();
@@ -1277,6 +1285,7 @@
     render();
     S.dirty = false;
     persist();
+    clearUrl();
     status('Berkas baru');
     renderUI();
   }
@@ -1308,6 +1317,7 @@
       Object.assign(S, doc, { sel: -1, fileName: name, fileHandle: handle, gOn: false });
       S.dirty = octFixed > 0;
       persist();
+      clearUrl();
       render();
       status(`Berkas "${name}" dibuka`);
       if (octFixed) notif(`${octFixed} notasi beroktaf 1/5 (dua titik) disesuaikan ke oktaf rendah/tinggi: notasi Bali hanya mengenal satu titik.`, 'info');
@@ -1367,6 +1377,7 @@
       }
       S.dirty = editVersion !== version;      // ada edit baru selama menyimpan: tetap kotor
       persist();
+      clearUrl();
       status(S.dirty ? 'Tersimpan (ada perubahan baru yang belum disimpan)' : 'Berkas berhasil disimpan');
       notif('Berkas tersimpan.', 'info');
       renderUI();
@@ -1420,6 +1431,133 @@
     window.print();
   }
 
+  // ---------- share (gending di server, alamat /#/abcdefgh) ----------
+  // Isi gending disimpan share.php sebagai data/<8 huruf>.json dan tidak pernah diubah lagi.
+  // Alamat share hanya tampil selama isi editor sama persis dengan isi di server: persist()
+  // membersihkannya begitu isi berubah, dan share berikutnya mendapat nama baru.
+  const SHARE_API = 'share.php';
+  let shared = null;             // {id, sig} share terakhir yang dibuat/dimuat
+  let urlSig = null;             // isi yang diwakili alamat saat ini; null = alamat tanpa share
+  let routeToken = 0;            // naik saat pemuatan yang sedang berjalan harus diabaikan
+  let sharing = false;
+
+  const shareDoc = () => ({
+    title: S.title.replace(/[;\u0000-\u001f]/g, ''), laras: S.laras, inst: S.inst, bpm: S.bpm, notes: S.notes.map(cleanNote),
+  });
+  const shareSig = () => JSON.stringify(shareDoc());
+  const bareUrl = () => location.href.split('#')[0];
+
+  function clearUrl() {
+    urlSig = null;
+    routeToken++;
+    if (!IS_DESKTOP && location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+  async function callShare(url, opt) {
+    let res;
+    try { res = await fetch(url, { cache: 'no-store', ...opt }); } catch { throw new Error('Server tidak dapat dihubungi. Periksa koneksi internet.'); }
+    let body = null;
+    try { body = await res.json(); } catch { /* bukan JSON: PHP tidak berjalan */ }
+    if (res.ok && body) return body;
+    const err = new Error(body?.error || 'Fitur Share tidak tersedia di server ini (perlu PHP).');
+    err.missing = !!body && (res.status === 404 || res.status === 400);
+    throw err;
+  }
+
+  // Safari hanya mengizinkan penyalinan yang dimulai saat klik, jadi clipboard diberi Promise
+  async function copyLink(linkP) {
+    const blobP = linkP.then((t) => new Blob([t], { type: 'text/plain' }));
+    blobP.catch(() => {});                   // galat share sudah dilaporkan share()
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blobP })]);
+      return true;
+    } catch { /* coba cara lain */ }
+    const text = await linkP;
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* mis. bukan HTTPS */ }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { /* */ }
+    ta.remove();
+    return ok;
+  }
+
+  async function share() {
+    if (IS_DESKTOP || sharing) return;
+    if (!S.notes.length) { notif('Belum ada notasi untuk di-share.'); return; }
+    sharing = true;
+    const btn = $('#shareBtn');
+    btn.setAttribute('aria-busy', 'true');
+    const doc = shareDoc(), sig = JSON.stringify(doc);
+    status('Menyimpan gending ke server…');
+    try {
+      const idP = shared?.sig === sig ? Promise.resolve(shared.id)
+        : callShare(SHARE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: sig }).then((r) => {
+          if (!/^[a-z]{8}$/.test(r.id)) throw new Error('Jawaban server tidak dikenali.');
+          return r.id;
+        });
+      const linkP = idP.then((id) => `${bareUrl()}#/${id}`);
+      const copied = Promise.race([copyLink(linkP).catch(() => false), linkP.then(() => new Promise((r) => setTimeout(r, 3000, false)), () => false)]);
+      const id = await idP;
+      shared = { id, sig };
+      if (shareSig() === sig) {              // tidak diubah selama proses kirim
+        routeToken++;
+        urlSig = sig;
+        history.replaceState(null, '', `#/${id}`);
+      }
+      const link = await linkP;
+      status('Gending di-share');
+      notif(await copied ? `Link disalin: ${link}` : `Gending tersimpan. Salin link ini: ${link}`, 'info');
+    } catch (e) {
+      status('Share gagal');
+      notif(`Gagal membagikan gending. ${e.message}`);
+    } finally {
+      sharing = false;
+      btn.removeAttribute('aria-busy');
+    }
+  }
+
+  // router: /#/abcdefgh memuat gending dari server
+  async function route() {
+    if (IS_DESKTOP) return;
+    const token = ++routeToken;
+    urlSig = null;
+    if (/^#?\/?$/.test(location.hash)) return;
+    const id = /^#\/([a-z]{8})\/?$/.exec(location.hash)?.[1];
+    if (!id) { clearUrl(); notif('Link gending tidak valid.'); return; }
+    urlSig = shareSig();                     // mengedit selama memuat membatalkan pemuatan
+    if (shared?.id === id && shared.sig === urlSig) return;
+    status('Memuat gending dari server…');
+    try {
+      const doc = await callShare(`${SHARE_API}?id=${id}`);
+      if (token !== routeToken) return;
+      loadShared(id, doc);
+    } catch (e) {
+      if (token !== routeToken) return;
+      if (e.missing) clearUrl();             // gangguan jaringan: alamat dibiarkan agar bisa dimuat ulang
+      status('Gending gagal dimuat');
+      notif(`Gending tidak dapat dimuat. ${e.message}`);
+    }
+  }
+  function loadShared(id, doc) {
+    const notes = Array.isArray(doc.notes) ? doc.notes : [];
+    if (!notes.length || firstInvalid(notes) >= 0) { clearUrl(); notif('Gending ini rusak dan tidak dapat dimuat.'); return; }
+    const before = shareSig();
+    const incoming = JSON.stringify({ title: doc.title, laras: doc.laras, inst: doc.inst, bpm: doc.bpm, notes: notes.map(cleanNote) });
+    if (incoming !== before) {               // sama = halaman dimuat ulang: nama berkas dan status draf dipertahankan
+      if (!archiveDraft()) { clearUrl(); return; }
+      urlSig = null;
+      applyDoc(doc, notes);
+    }
+    const sig = shareSig();
+    shared = { id, sig };
+    urlSig = sig;
+    status(`Gending "${S.title.trim() || 'tanpa judul'}" dimuat`);
+  }
+  if (!window.gndDesktop) window.addEventListener('hashchange', route);
+
   // ---------- simpan otomatis ----------
   function persist() {
     try {
@@ -1428,6 +1566,7 @@
         btnSound: S.btnSound, colSound: S.colSound, colVol: S.colVol, trueOct: S.trueOct, zoom: S.zoom, fileName: S.fileName, dirty: S.dirty,
       }));
     } catch { /* storage penuh/terkunci */ }
+    if (urlSig !== null && shareSig() !== urlSig) clearUrl();     // isi tidak lagi sama dengan yang di-share
   }
   function loadDraft() {
     let o;
@@ -1460,6 +1599,7 @@
     new: newFile,
     open: openFile,
     save: () => saveFile(),
+    share,
     berkas: openBerkas,
     print: printSheet,
     undo, redo,
@@ -1934,6 +2074,7 @@
   }
 
   if (IS_DESKTOP) {
+    $$('#shareBtn, .web-only').forEach((el) => el.remove());
     $('#downloadMenu')?.remove();
     $('#downloadDlg')?.remove();
   } else if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -1948,6 +2089,7 @@
     ready = true;
     render();
     status(S.notes.length ? 'Draf dipulihkan' : 'Siap');
+    route();
   }).catch(() => {
     status('Gagal memuat aset');
     notif('Aset notasi gagal dimuat. Buka halaman ini lewat server HTTP (lihat README), bukan langsung dari file.');

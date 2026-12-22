@@ -6,7 +6,7 @@
  *  - share.php: selalu dari jaringan, tidak di-cache.
  *  - download/: tidak pernah di-cache (berkas installer desktop berukuran besar).
  */
-const VERSION = 'gnd-2026-12-22-5';
+const VERSION = 'gnd-2026-12-22-6';
 
 const CORE = ['./', 'index.html', 'app.js', 'style.css', 'manifest.webmanifest', 'version.json'];
 const ICONS = ['icon-192', 'icon-512', 'maskable-192', 'maskable-512', 'apple-touch-icon', 'favicon-32']
@@ -62,9 +62,11 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith((async () => {
     try {
-      const res = await fetch(req);
+      // no-cache: selalu tanya server, karena hosting memberi app.js/style.css max-age 30 hari
+      const res = await fetch(req, { cache: req.cache === 'default' ? 'no-cache' : req.cache });
       if (res.ok && (req.mode === 'navigate' || CORE.includes(path))) {
-        (await caches.open(VERSION)).put(req.mode === 'navigate' ? './' : req, res.clone());
+        // disimpan tanpa ?v= agar tiap berkas hanya punya satu salinan
+        (await caches.open(VERSION)).put(req.mode === 'navigate' ? './' : path, res.clone());
       }
       return res;
     } catch (err) {

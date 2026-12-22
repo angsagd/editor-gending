@@ -94,7 +94,7 @@ Folder `web/` bisa diunggah apa adanya ke hosting statis mana pun (GitHub Pages,
     3. Unggah `latest.json` yang baru.
   - Bila installer ingin disajikan dari hosting sendiri, jalankan `npm run publish-web` tanpa `--base`. Perintah ini menyalin installer ke `download/`, lalu installer harus ikut diunggah.
 - Setelah mengganti glyph, suara, atau ikon, naikkan `VERSION` di `sw.js` agar pengguna PWA mendapat aset baru.
-- Saat merilis versi baru, naikkan juga nomor di `version.json` dan `APP_VERSION` di `app.js`. Dengan begitu, **Tentang → Periksa pembaruan** dan pemberitahuan otomatis tahu bahwa ada versi baru. Versi desktop dinomori terpisah: aplikasi desktop memeriksa rilis terbaru di GitHub, jadi versi web boleh naik tanpa rilis desktop.
+- Saat merilis versi baru, naikkan juga nomor di `version.json`, `APP_VERSION` di `app.js`, dan `?v=` pada `style.css` dan `app.js` di `index.html` (nomornya harus sama), serta `VERSION` di `sw.js`. Tanpa `?v=` yang baru, browser bisa memakai `app.js` lama, karena sebagian hosting menyuruhnya menyimpan berkas itu sampai 30 hari. Dengan begitu, **Tentang → Periksa pembaruan** dan pemberitahuan otomatis tahu bahwa ada versi baru. Versi desktop dinomori terpisah: aplikasi desktop memeriksa rilis terbaru di GitHub, jadi versi web boleh naik tanpa rilis desktop.
 
 - Untuk fitur **Share**, hosting harus mendukung **PHP 7.2+** (di hosting statis, tombolnya hanya menampilkan pesan galat):
   - Unggah `share.php` dan folder `data/` beserta `.htaccess` di dalamnya (berkas tersembunyi). Bila tertinggal, `share.php` membuatnya sendiri.

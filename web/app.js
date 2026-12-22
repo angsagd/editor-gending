@@ -49,13 +49,29 @@
   const LINE_H = 100;
   const GW = 21, GH = 38;       // ukuran glyph
   const SHEET_W = 862;
-  const TEMPO_MIN = 750, TEMPO_MAX = 2000, TEMPO_STEP = 250, TEMPO_STD = 1000;
-  const APP_VERSION = '1.3.0';           // samakan dengan version.json dan desktop/package.json
+  // tempo dalam BPM (ketukan per menit). Versi ≤1.3 menyimpan tempoMs (ms per ketukan, 750–2000).
+  const BPM_MIN = 30, BPM_MAX = 120, BPM_STEP = 5, BPM_STD = 60;
+  const bpmFrom = (o) => {
+    if (Number.isInteger(o.bpm) && o.bpm >= BPM_MIN && o.bpm <= BPM_MAX) return o.bpm;
+    if (Number.isInteger(o.tempoMs) && o.tempoMs > 0) {
+      const b = Math.round(60000 / o.tempoMs);
+      if (b >= BPM_MIN && b <= BPM_MAX) return b;
+    }
+    return null;
+  };
+  const APP_VERSION = '1.4.0';           // samakan dengan version.json dan desktop/package.json
   const STORE_KEY = 'gnd-web-draft-v1';
   const BERKAS_KEY = 'gnd-web-berkas-v1';   // daftar berkas (terpisah dari draf)
   // Tanda kolotomik (Rai, "Tabuh Telu Pegongan", ISI Denpasar, hlm. xix):
   // kempli "–" dan kempur "+" ditaruh di atas nada; nada jatuhnya gong ditulis dalam kurung.
-  const MARKS = ['', 'kempli', 'kempur', 'gong'];
+  const MARKS = ['', 'kempli', 'kempur', 'gong'];          // urutan tombol/suara: 1 kempli, 2 kempur, 3 gong
+  // Tanda kolotomik disimpan sebagai bitmask m: 1 kempli, 2 kempur, 4 gong, boleh digabung.
+  // Data versi ≤1.3 memakai k (0–3, satu tanda saja, 3 = gong); diubah lewat LEGACY_K.
+  const MARK_BIT = [0, 1, 2, 4];
+  const LEGACY_K = [0, 1, 2, 4];
+  const markBits = (x) => (Number.isInteger(x.m) ? x.m : LEGACY_K[x.k || 0] || 0);
+  const markList = (m) => [1, 2, 3].filter((i) => m & MARK_BIT[i]);     // indeks MARKS yang aktif
+  const cleanNote = (x) => ({ n: x.n, o: x.o, d: x.d, g: x.g, m: markBits(x), r: x.r || 0 });
   const MARK_CODE = ['', 'k', 'p', 'g'];
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -72,11 +88,12 @@
     Number.isInteger(x.d) && x.d >= 0 && x.d <= 7 &&
     Number.isInteger(x.g) && x.g >= 0 && x.g <= 4 &&
     (x.k === undefined || (Number.isInteger(x.k) && x.k >= 0 && x.k <= 3)) &&
+    (x.m === undefined || (Number.isInteger(x.m) && x.m >= 0 && x.m <= 7)) &&
     (x.r === undefined || (Number.isInteger(x.r) && x.r >= 0 && x.r <= 3));
 
   // ---------- state ----------
   const S = {
-    notes: [],            // {n, o, d, g, k}  k = tanda kolotomik (0 tanpa, 1 kempli, 2 kempur, 3 gong),
+    notes: [],            // {n, o, d, g, m, r}  m = tanda kolotomik (bit 1 kempli, 2 kempur, 4 gong),
                           // r = tanda ulang (bit 1: "||:" sebelum notasi, bit 2: ":||" sesudahnya)
     title: '',
     laras: 'Pelog',
@@ -86,7 +103,7 @@
     gOn: false,
     gCount: 1,
     sel: -1,
-    tempoMs: TEMPO_STD,
+    bpm: BPM_STD,
     btnSound: true,
     colSound: true,      // bunyikan kempli/kempur/gong saat diputar
     colVol: 0.8,         // volume tanda kolotomik 0..1
@@ -363,7 +380,7 @@
         p.push(`<rect class="hl${it.k === S.sel ? ' sel' : ''}" x="${it.at.x - 4}" y="${it.at.y - 15}" width="${GW + 8}" height="${GH + 30}" rx="4"/>`);
       }
       p.push(use('glyph', glyphName(it.n.n, it.n.o, hot), it.at.x, it.at.y));
-      p.push(markSVG(it.n.k, it.at.x, it.at.y, hot ? '#b8860b' : ink));
+      p.push(markSVG(markBits(it.n), it.at.x, it.at.y, hot ? '#b8860b' : ink));
       for (const q of it.dots) p.push(use('dot', hot ? 'spasip' : 'spasi', q.x, q.y));
       p.push('</g>');
     }
@@ -390,15 +407,19 @@
   }
 
   // tanda kolotomik di atas/sekitar glyph (di atas garis nilai yang ada di y-7 dan y-12)
-  function markSVG(k, x, y, color) {
+  // m = bitmask tanda. Kempli (garis) dan kempur (+) di atas nada; bila keduanya ada, kempli
+  // diletakkan di atas tanda +. Gong berupa kurung di kiri-kanan nada.
+  function markSVG(m, x, y, color) {
+    if (!m) return '';
     const cx = x + GW / 2;
-    if (k === 1) return `<rect class="mark" x="${cx - 7}" y="${y - 24}" width="14" height="3" fill="${color}"/>`;
-    if (k === 2) return `<g class="mark" fill="${color}"><rect x="${cx - 6}" y="${y - 24}" width="12" height="2.6"/><rect x="${cx - 1.3}" y="${y - 29}" width="2.6" height="12.6"/></g>`;
-    if (k === 3) {
-      const f = `font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="${color}"`;
-      return `<g class="mark"><text x="${x - 2}" y="${y + 30}" text-anchor="end" ${f}>(</text><text x="${x + GW + 2}" y="${y + 30}" ${f}>)</text></g>`;
+    const p = [];
+    if (m & 2) p.push(`<rect x="${cx - 6}" y="${y - 24}" width="12" height="2.6"/><rect x="${cx - 1.3}" y="${y - 29}" width="2.6" height="12.6"/>`);
+    if (m & 1) p.push(`<rect x="${cx - 7}" y="${m & 2 ? y - 34 : y - 24}" width="14" height="3"/>`);
+    if (m & 4) {
+      const f = `font-family="Georgia, 'Times New Roman', serif" font-size="34"`;
+      p.push(`<text x="${x - 2}" y="${y + 30}" text-anchor="end" ${f}>(</text><text x="${x + GW + 2}" y="${y + 30}" ${f}>)</text>`);
     }
-    return '';
+    return `<g class="mark" fill="${color}">${p.join('')}</g>`;
   }
 
   function render() {
@@ -425,7 +446,8 @@
     $('#gOn').disabled = !!selNote;
     const markTarget = S.notes[S.sel >= 0 ? S.sel : S.notes.length - 1];
     $$('#marks button').forEach((b) => {
-      b.classList.toggle('on', !!markTarget && (markTarget.k || 0) === +b.dataset.k);
+      b.classList.toggle('on', !!markTarget && !!(markBits(markTarget) & MARK_BIT[+b.dataset.k]));
+      b.setAttribute('aria-pressed', String(b.classList.contains('on')));
       b.disabled = !markTarget;
     });
     $('#markHint').textContent = S.sel >= 0 ? `notasi #${S.sel + 1}` : (S.notes.length ? 'notasi terakhir' : '');
@@ -440,8 +462,8 @@
     const oorCount = S.notes.filter((n) => !inRange(S.inst, S.laras, n.n, n.o)).length;
     const G = GEMBYANG[S.laras], L = G.length;
     const keyName = (i) => `${NAMES[G[i % L]]} ${OCT_NAME[OCT_MIN + Math.floor(i / L)]}`;
-    $('#rangeNote').textContent = `Bilah ${INST_NAME[S.inst]}: ${hi - lo + 1} nada, ${keyName(lo)} – ${keyName(hi)}.` +
-      (oorCount ? ` ${oorCount} notasi di luar rentang (pudar) dibunyikan ${S.trueOct ? 'di oktaf aslinya' : 'pada oktaf terdekat yang ada di bilah'}.` : '');
+    $('#inst').title = `Bilah ${INST_NAME[S.inst]}: ${hi - lo + 1} nada, ${keyName(lo)} – ${keyName(hi)}` +
+      (oorCount ? `. ${oorCount} notasi di luar rentang (pudar).` : '');
     $$('#inst button').forEach((b) => b.classList.toggle('on', b.dataset.i === S.inst));
     $('#btnSound').checked = S.btnSound;
     $('#trueOct').checked = S.trueOct;
@@ -457,15 +479,15 @@
     if (selNote) {
       $('#selInfo').textContent = selNote.n === 's'
         ? `#${S.sel + 1} · spasi · ${DUR_LABEL[selNote.d]}`
-        : `#${S.sel + 1} · ${NAMES[selNote.n]} · ${OCT_NAME[selNote.o]} · ${DUR_LABEL[selNote.d]}${selNote.k ? ` · ${MARKS[selNote.k]}` : ''}` +
+        : `#${S.sel + 1} · ${NAMES[selNote.n]} · ${OCT_NAME[selNote.o]} · ${DUR_LABEL[selNote.d]}${markBits(selNote) ? ` · ${markList(markBits(selNote)).map((i) => MARKS[i]).join(' + ')}` : ''}` +
           (inRange(S.inst, S.laras, selNote.n, selNote.o) ? '' : ' · di luar bilah');
     }
     $('#modeHint').textContent = selNote ? 'mode ganti notasi' : '';
 
-    const bpm = Math.round(60000 / S.tempoMs);
+    const bpm = S.bpm;
     $('#tempoVal').innerHTML = `${bpm}<small>BPM</small>`;
-    $('[data-act=tempoUp]').disabled = S.tempoMs <= TEMPO_MIN;
-    $('[data-act=tempoDown]').disabled = S.tempoMs >= TEMPO_MAX;
+    $('[data-act=tempoUp]').disabled = bpm >= BPM_MAX;
+    $('[data-act=tempoDown]').disabled = bpm <= BPM_MIN;
 
     $('#stCount').textContent = `Notasi : ${S.notes.length}`;
     $('#stDur').textContent = `Durasi : ${DUR_LABEL[S.dur] ?? '–'}`;
@@ -822,7 +844,7 @@
     if (!ok) warnSound();
     const ctx = audio.init();
     if (!ctx) { notif('Peramban ini tidak mendukung Web Audio.'); renderUI(); return; }
-    const beat = S.tempoMs / 1000;
+    const beat = 60 / S.bpm;
     const from = S.sel >= 0 ? S.sel : 0;
     let t = ctx.currentTime + 0.12;
     const sched = [];
@@ -832,7 +854,7 @@
       const n = S.notes[k];
       sched.push({ k, t });
       audio.play(n.n, n.o, t, tied.has(k) && prev === k - 1);
-      if (n.k && S.colSound) audio.mark(n.k, t);
+      if (S.colSound) for (const i of markList(markBits(n))) audio.mark(i, t);
       prev = k;
       t += (Q[n.d] / 4) * beat;
     }
@@ -920,7 +942,7 @@
       g = 0;
     }
     pushUndo();
-    S.notes.push({ n, o: S.oct, d: S.dur, g, k: 0 });
+    S.notes.push({ n, o: S.oct, d: S.dur, g, m: 0, r: 0 });
     S.gOn = false;
     buttonSound(n, S.oct);
     status('Tulis notasi');
@@ -934,11 +956,12 @@
     const k = S.sel >= 0 ? S.sel : S.notes.length - 1;
     if (k < 0) { notif('Belum ada notasi untuk diberi tanda kolotomik.'); return; }
     const cur = S.notes[k];
-    const next = (cur.k || 0) === m ? 0 : m;
+    const bit = MARK_BIT[m];
+    const on = !(markBits(cur) & bit);          // tiap tanda dinyalakan/dimatikan sendiri
     pushUndo();
-    S.notes[k] = { ...cur, k: next };
-    if (next && S.btnSound && S.colSound) audio.mark(next);
-    status(next ? `Tanda ${MARKS[next]} pada notasi #${k + 1}` : `Tanda kolotomik notasi #${k + 1} dilepas`);
+    S.notes[k] = { ...cleanNote(cur), m: markBits(cur) ^ bit };
+    if (on && S.btnSound && S.colSound) audio.mark(m);
+    status(on ? `Tanda ${MARKS[m]} dipasang pada notasi #${k + 1}` : `Tanda ${MARKS[m]} dilepas dari notasi #${k + 1}`);
     changed();
   }
 
@@ -1087,7 +1110,7 @@
     // bagian ke-4 (opsional) menyimpan tanda kolotomik, mis. "3k 7p 15g". Hanya ditulis bila
     // ada tanda, sehingga berkas tanpa tanda tetap bisa dibuka aplikasi Windows asli.
     const marks = S.notes.flatMap((n, i) => [
-      (n.r & 1) ? `${i}[` : '', n.k ? `${i}${MARK_CODE[n.k]}` : '', (n.r & 2) ? `${i}]` : '',
+      (n.r & 1) ? `${i}[` : '', ...markList(markBits(n)).map((j) => `${i}${MARK_CODE[j]}`), (n.r & 2) ? `${i}]` : '',
     ]).filter(Boolean).join(' ');
     return `${body}${body ? ' ' : ''};${S.title.replace(/[;\r\n]/g, '')};${S.laras}${marks ? `;${marks}` : ''}`;
   }
@@ -1104,7 +1127,7 @@
         if (!m || +m[1] !== i) throw new Error(`Kode notasi ke-${i + 1} tidak valid: "${tok.slice(0, 20)}"`);
         const o = +m[3] || 3;
         if (o !== clampOct(o)) octFixed++;
-        notes.push({ n: m[2], o: clampOct(o), d: +m[4], g: Math.min(4, +m[5]), k: 0, r: 0 });
+        notes.push({ n: m[2], o: clampOct(o), d: +m[4], g: Math.min(4, +m[5]), m: 0, r: 0 });
       });
     }
     if (parts.length === 4 && parts[3].trim()) {
@@ -1114,7 +1137,7 @@
         const nt = notes[+m[1]];
         if (m[2] === '[') nt.r |= 1;
         else if (m[2] === ']') nt.r |= 2;
-        else nt.k = MARK_CODE.indexOf(m[2]);
+        else nt.m |= MARK_BIT[MARK_CODE.indexOf(m[2])];   // satu notasi boleh punya beberapa tanda
       }
     }
     const bad = firstInvalid(notes);
@@ -1159,8 +1182,8 @@
     if (!S.notes.length && !S.title) return;
     const list = readBerkas();
     const doc = {
-      notes: S.notes.map(({ n, o, d, g, k, r }) => ({ n, o, d, g, k: k || 0, r: r || 0 })),
-      title: S.title, laras: S.laras, inst: S.inst, tempoMs: S.tempoMs,
+      notes: S.notes.map(cleanNote),
+      title: S.title, laras: S.laras, inst: S.inst, bpm: S.bpm,
     };
     if (list.some((b) => berkasSig(b) === berkasSig(doc))) return;
     const now = Date.now();
@@ -1216,12 +1239,12 @@
     let laras = normLaras(b.laras);
     if (laras !== 'Gambangan' && hasPemero(notes)) laras = 'Gambangan';
     Object.assign(S, {
-      notes: notes.map(({ n, o, d, g, k, r }) => ({ n, o, d, g, k: k || 0, r: r || 0 })),
+      notes: notes.map(cleanNote),
       title: typeof b.title === 'string' ? b.title.replace(/[;\r\n]/g, '').slice(0, 120) : '',
       laras, inst: b.inst === 'jublag' ? 'jublag' : 'gangsa',
       sel: -1, fileName: null, fileHandle: null, gOn: false, dirty: false,
     });
-    if (Number.isInteger(b.tempoMs) && b.tempoMs >= TEMPO_MIN && b.tempoMs <= TEMPO_MAX) S.tempoMs = b.tempoMs;
+    S.bpm = bpmFrom(b) ?? S.bpm;
     normalizeGantungan(S.notes);
     persist();
     render();
@@ -1401,7 +1424,7 @@
   function persist() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        notes: S.notes, title: S.title, laras: S.laras, inst: S.inst, tempoMs: S.tempoMs,
+        notes: S.notes, title: S.title, laras: S.laras, inst: S.inst, bpm: S.bpm,
         btnSound: S.btnSound, colSound: S.colSound, colVol: S.colVol, trueOct: S.trueOct, zoom: S.zoom, fileName: S.fileName, dirty: S.dirty,
       }));
     } catch { /* storage penuh/terkunci */ }
@@ -1414,14 +1437,14 @@
     const arr = Array.isArray(o.notes)
       ? o.notes.map((x) => (x && Number.isInteger(x.o) ? { ...x, o: clampOct(x.o) } : x)) : null;
     if (arr && firstInvalid(arr) < 0) {
-      S.notes = arr.map(({ n, o: oc, d, g, k, r }) => ({ n, o: oc, d, g, k: k || 0, r: r || 0 }));
+      S.notes = arr.map(cleanNote);
       normalizeGantungan(S.notes);
     }
     S.title = typeof o.title === 'string' ? o.title.replace(/[;\r\n]/g, '').slice(0, 120) : '';
     S.laras = normLaras(o.laras);
     if (S.laras !== 'Gambangan' && hasPemero(S.notes)) S.laras = 'Gambangan';
     S.inst = o.inst === 'jublag' ? 'jublag' : 'gangsa';
-    if (Number.isInteger(o.tempoMs) && o.tempoMs >= TEMPO_MIN && o.tempoMs <= TEMPO_MAX && o.tempoMs % TEMPO_STEP === 0) S.tempoMs = o.tempoMs;
+    S.bpm = bpmFrom(o) ?? S.bpm;
     if (typeof o.btnSound === 'boolean') S.btnSound = o.btnSound;
     if (typeof o.trueOct === 'boolean') S.trueOct = o.trueOct;
     if (typeof o.colSound === 'boolean') S.colSound = o.colSound;
@@ -1448,8 +1471,8 @@
     deselect: () => select(-1),
     play: startPlay,
     stop: () => stopPlay(),
-    tempoUp: () => setTempo(S.tempoMs - TEMPO_STEP),
-    tempoDown: () => setTempo(S.tempoMs + TEMPO_STEP),
+    tempoUp: () => setTempo((Math.floor(S.bpm / BPM_STEP) + 1) * BPM_STEP),
+    tempoDown: () => setTempo((Math.ceil(S.bpm / BPM_STEP) - 1) * BPM_STEP),
     zoomIn: () => stepZoom(1),
     zoomOut: () => stepZoom(-1),
     zoomReset: () => setZoom(1),
@@ -1480,12 +1503,12 @@
     const d = $('#helpDlg');
     if (!d.open) d.showModal();
   }
-  function setTempo(ms) {
-    const v = Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, ms));
-    if (v === S.tempoMs) return;
-    S.tempoMs = v;
+  function setTempo(bpm) {
+    const v = Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(bpm)));
+    if (v === S.bpm) return;
+    S.bpm = v;
     persist();
-    status(`Tempo ${Math.round(60000 / v)} BPM`);
+    status(`Tempo ${v} BPM`);
     const wasPlaying = !!player;
     if (wasPlaying) stopPlay();
     renderUI();
@@ -1562,8 +1585,8 @@
     const hit = e.target.closest('.note-hit');
     select(hit ? +hit.dataset.i : -1, true);
   });
-  $('#tempoVal').addEventListener('click', () => setTempo(TEMPO_STD));
-  $('#tempoVal').addEventListener('keydown', (e) => { if (e.key === 'Enter') setTempo(TEMPO_STD); });
+  $('#tempoVal').addEventListener('click', () => setTempo(BPM_STD));
+  $('#tempoVal').addEventListener('keydown', (e) => { if (e.key === 'Enter') setTempo(BPM_STD); });
   $('#gOn').addEventListener('change', (e) => { S.gOn = e.target.checked; renderUI(); });
   $('#btnSound').addEventListener('change', (e) => { S.btnSound = e.target.checked; persist(); });
   $('#colSound').addEventListener('change', (e) => { S.colSound = e.target.checked; persist(); renderUI(); });

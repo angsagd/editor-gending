@@ -90,7 +90,6 @@
 
     <div class="group edit-box" id="editBox" hidden style="--o:7">
       <div class="glabel">Notasi terpilih <span id="selInfo"></span></div>
-      <p class="note">Tekan notasi/oktaf/durasi untuk mengganti.</p>
       <div class="row">
         <button class="btn danger" data-act="delete">Hapus</button>
         <button class="btn" data-act="deselect">Selesai (Esc)</button>
@@ -135,7 +134,6 @@
           <button data-g="4">4</button>
         </div>
       </div>
-      <p class="note">Garis lengkung (ligatura) yang menyambung notasi baru dengan N notasi sebelumnya. Nada-nadanya dibunyikan bersambung (legato).</p>
     </div>
 
     <div class="group" style="--o:6">
@@ -149,7 +147,6 @@
         <button data-r="1" title="Awal pengulangan: ||: sebelum notasi (tombol [)">||: Awal ulang</button>
         <button data-r="2" title="Akhir pengulangan: :|| sesudah notasi (tombol ])">:|| Akhir ulang</button>
       </div>
-      <p class="note">Dipasang pada notasi terpilih, atau notasi terakhir. Tekan lagi untuk melepas. Bagian di antara ||: dan :|| diputar dua kali.</p>
     </div>
 
     <div class="group" id="tempoGroup" style="--o:9" hidden>
@@ -167,10 +164,9 @@
         <button data-i="gangsa">Gangsa</button>
         <button data-i="jublag">Jublag</button>
       </div>
-      <p class="note" id="rangeNote"></p>
-      <label class="switch" title="Dicentang: nada di luar rentang bilah berbunyi di oktafnya sendiri. Tidak dicentang: dipindah ke oktaf terdekat yang ada di bilah instrumen, seperti dimainkan pada gamelan sebenarnya."><input type="checkbox" id="trueOct" checked><span>Bunyikan oktaf asli (di luar rentang bilah)</span></label>
+      <label class="switch"><input type="checkbox" id="trueOct" checked><span>Bunyikan oktaf asli (di luar rentang bilah)</span></label>
       <label class="switch"><input type="checkbox" id="btnSound" checked><span>Suara tombol notasi</span></label>
-      <label class="switch" title="Bunyi sintesis, bukan rekaman gamelan"><input type="checkbox" id="colSound" checked><span>Bunyikan kempli, kempur, gong</span></label>
+      <label class="switch"><input type="checkbox" id="colSound" checked><span>Bunyikan kempli, kempur, gong</span></label>
       <label class="vol"><span>Volume tanda</span><input type="range" id="colVol" min="0" max="100" step="5" value="80" aria-label="Volume kempli, kempur, gong"><output id="colVolVal">80%</output></label>
     </div>
     </div>
@@ -203,11 +199,11 @@
         <li>Satu baris = 8 ketukan (2 kelompok × 4 ketukan). Durasi harus pas dalam ketukan.</li>
         <li>Notasi di bawah satu ketukan otomatis diberi <b>garis atas</b>; titik menandai nada yang berlanjut ke ketukan berikutnya.</li>
         <li>Oktaf (3 tingkat): titik di bawah = rendah (pengangkep ageng), tanpa titik = sedang, titik di atas = tinggi (pengangkep alit).</li>
-        <li>Rentang bilah: gangsa (pemade) 10 bilah, jublag (calung) 5 bilah. Notasi di luar rentang tampil pudar. Dengan <b>Bunyikan oktaf asli</b> dicentang (bawaan), notasi itu berbunyi di oktafnya sendiri; tanpa centang, dipindah ke oktaf terdekat yang ada di bilah.</li>
+        <li>Rentang bilah: gangsa (pemade) 10 bilah, jublag (calung) 5 bilah. Arahkan kursor ke tombol instrumen untuk melihat nada terendah–tertinggi dan jumlah notasi di luar rentang. Notasi di luar rentang tampil pudar. Dengan <b>Bunyikan oktaf asli</b> dicentang (bawaan), notasi itu berbunyi di oktafnya sendiri; tanpa centang, dipindah ke oktaf terdekat yang ada di bilah, seperti dimainkan pada gamelan sebenarnya.</li>
       </ol>
       <h3>Mengubah</h3>
       <ul>
-        <li>Klik notasi di lembar untuk memilih, lalu tekan notasi/oktaf/durasi baru.</li>
+        <li>Klik notasi di lembar untuk memilih, lalu tekan notasi/oktaf/durasi baru untuk menggantinya. Panel <b>Notasi terpilih</b> menampilkan nada, oktaf, durasi, dan tandanya.</li>
         <li><kbd>Backspace</kbd> hapus (terpilih/terakhir) · <kbd>Esc</kbd> batal pilih.</li>
         <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> batal · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> ulangi.</li>
       </ul>
@@ -216,9 +212,10 @@
       <h3>Lainnya</h3>
       <ul>
         <li><kbd>Spasi</kbd> putar/henti (mulai dari notasi terpilih bila ada).</li>
-        <li><kbd>l</kbd> pasang/lepas gantungan bawah: garis lengkung yang menyambung nada (legato).</li>
-        <li><kbd>-</kbd> kempli · <kbd>+</kbd> kempur · <kbd>0</kbd> gong (pada notasi terpilih/terakhir). Saat diputar, tanda ini ikut berbunyi bersama nadanya. Bunyinya sintesis, bukan rekaman gamelan; matikan atau atur volumenya di Pengaturan.</li>
-        <li><kbd>[</kbd> awal ulang <b>||:</b> · <kbd>]</kbd> akhir ulang <b>:||</b>. Bagian yang diulang diputar dua kali.</li>
+        <li><b>Gantungan bawah</b> (<kbd>l</kbd> pasang/lepas): garis lengkung (ligatura) yang menyambung notasi baru dengan 1–4 notasi sebelumnya, sesuai angka yang dipilih. Nada-nadanya dibunyikan bersambung (legato).</li>
+        <li><b>Tanda kolotomik:</b> <kbd>-</kbd> kempli · <kbd>+</kbd> kempur · <kbd>0</kbd> gong. Tanda dipasang pada notasi terpilih, atau notasi terakhir bila tidak ada yang dipilih; tekan lagi untuk melepas. Kempli, kempur, dan gong bisa dipasang bersamaan pada satu notasi (mis. kempur dengan gong), dan semuanya berbunyi bersamaan. Saat diputar, tanda ikut berbunyi bersama nadanya. Bunyinya sintesis, bukan rekaman gamelan; matikan atau atur volumenya di Pengaturan.</li>
+        <li><b>Tanda ulang:</b> <kbd>[</kbd> awal ulang <b>||:</b> · <kbd>]</kbd> akhir ulang <b>:||</b>, pada notasi terpilih/terakhir. Bagian di antara ||: dan :|| diputar dua kali.</li>
+        <li><b>Tempo</b> 30–120 BPM: tombol + dan − mengubah 5 BPM, klik angka tempo untuk kembali ke 60 BPM.</li>
         <li>Laras <b>Gambangan</b> (pelog saih pitu) menambah nada pemero deung (suku ilut) dan daing (pepet). Setiap baris memakai 7 huruf, urut ding, dong, deng, deung, dung, dang, daing: <kbd>q</kbd>–<kbd>u</kbd> tinggi, <kbd>a</kbd>–<kbd>j</kbd> sedang, <kbd>z</kbd>–<kbd>m</kbd> rendah.</li>
         <li>Laras: <kbd>,</kbd> Pelog · <kbd>.</kbd> Slendro · <kbd>/</kbd> Gambangan. Instrumen: <kbd>;</kbd> gangsa · <kbd>'</kbd> jublag.</li>
         <li><kbd>Ctrl</kbd>+<kbd>S</kbd> simpan · <kbd>Ctrl</kbd>+<kbd>O</kbd> buka.</li>

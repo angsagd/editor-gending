@@ -6,6 +6,7 @@
 /web/download/*
 !/web/download/.gitkeep
 !/web/download/index.php
+!/web/download/latest.json
 
 # Gending yang di-share pengguna (dibuat share.php); hanya .htaccess dan index.php yang ikut
 /web/data/*

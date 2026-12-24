@@ -1,0 +1,27 @@
+{
+  "version": "1.5.0",
+  "date": "2026-12-24",
+  "base": "https://github.com/angsagd/editor-gending/releases/download/v1.5.0/",
+  "files": {
+    "win-x64": {
+      "file": "GND-Bali-1.5.0-windows-x64-setup.exe",
+      "size": 113489844
+    },
+    "mac-arm64": {
+      "file": "GND-Bali-1.5.0-macos-arm64.dmg",
+      "size": 121715360
+    },
+    "mac-x64": {
+      "file": "GND-Bali-1.5.0-macos-x64.dmg",
+      "size": 129752126
+    },
+    "linux-deb": {
+      "file": "gnd-bali_1.5.0_amd64.deb",
+      "size": 100437184
+    },
+    "linux-appimage": {
+      "file": "GND-Bali-1.5.0-linux-x86_64.AppImage",
+      "size": 126126462
+    }
+  }
+}

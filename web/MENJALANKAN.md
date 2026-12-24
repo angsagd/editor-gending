@@ -91,9 +91,9 @@ Folder `web/` bisa diunggah apa adanya ke hosting statis mana pun (GitHub Pages,
   - Untuk rilis baru:
     1. Buat rilis GitHub dengan tag baru, misalnya `v1.1.0`.
     2. Dari folder `desktop/`, jalankan `node scripts/publish-web.js --base https://github.com/angsagd/editor-gending/releases/download/v1.1.0/`.
-    3. Unggah `latest.json` yang baru.
+    3. Commit dan push `latest.json` yang baru, lalu deploy lewat cPanel (atau unggah berkasnya secara manual).
   - Bila installer ingin disajikan dari hosting sendiri, jalankan `npm run publish-web` tanpa `--base`. Perintah ini menyalin installer ke `download/`, lalu installer harus ikut diunggah.
-- **Memperbarui lewat cPanel (tanpa unggah manual):** buka **Git Version Control → Manage → Pull or Deploy**, tekan **Update from Remote**, lalu **Deploy HEAD Commit**. Daftar berkas yang disalin dan folder tujuannya ada di `.cpanel.yml` di folder utama repo. Isi `data/` tidak disentuh. `download/latest.json` tidak ada di git, jadi tetap diunggah manual setiap ada rilis desktop.
+- **Memperbarui lewat cPanel (tanpa unggah manual):** buka **Git Version Control → Manage → Pull or Deploy**, tekan **Update from Remote**, lalu **Deploy HEAD Commit**. Daftar berkas yang disalin dan folder tujuannya ada di `.cpanel.yml` di folder utama repo. Isi `data/` tidak disentuh. `download/latest.json` ikut disalin, jadi menu **Download** diperbarui dengan cara yang sama setelah rilis desktop.
 - Setelah mengganti glyph, suara, atau ikon, naikkan `VERSION` di `sw.js` agar pengguna PWA mendapat aset baru.
 - Saat merilis versi baru, naikkan juga nomor di `version.json`, `APP_VERSION` di `app.js`, dan `?v=` pada `style.css` dan `app.js` di `index.html` (nomornya harus sama), serta `VERSION` di `sw.js`. Tanpa `?v=` yang baru, browser bisa memakai `app.js` lama, karena sebagian hosting menyuruhnya menyimpan berkas itu sampai 30 hari. Dengan begitu, **Tentang → Periksa pembaruan** dan pemberitahuan otomatis tahu bahwa ada versi baru. Versi desktop dinomori terpisah: aplikasi desktop memeriksa rilis terbaru di GitHub, jadi versi web boleh naik tanpa rilis desktop.
 

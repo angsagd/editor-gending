@@ -59,8 +59,9 @@
     }
     return null;
   };
-  const APP_VERSION = '1.5.1';           // versi web: samakan dengan version.json dan ?v= di index.html (desktop punya nomor sendiri di desktop/package.json)
+  const APP_VERSION = '1.6.0';           // versi web: samakan dengan version.json dan ?v= di index.html (desktop punya nomor sendiri di desktop/package.json)
   const STORE_KEY = 'gnd-web-draft-v1';
+  const THEME_KEY = 'gnd-web-theme-v1';     // dibaca juga oleh skrip kecil di <head> index.html
   const BERKAS_KEY = 'gnd-web-berkas-v1';   // daftar berkas (terpisah dari draf)
   // Tanda kolotomik (Rai, "Tabuh Telu Pegongan", ISI Denpasar, hlm. xix):
   // kempli "–" dan kempur "+" ditaruh di atas nada; nada jatuhnya gong ditulis dalam kurung.
@@ -1600,6 +1601,7 @@
     open: openFile,
     save: () => saveFile(),
     share,
+    theme: toggleTheme,
     berkas: openBerkas,
     print: printSheet,
     undo, redo,
@@ -2081,7 +2083,23 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   }
 
+  // ---------- tema ----------
+  function applyTheme(light) {
+    if (light) document.documentElement.dataset.theme = 'light';
+    else delete document.documentElement.dataset.theme;
+    const t = light ? 'gelap' : 'terang';
+    $('#themeBtn').title = `Tema ${t}`;
+    $('#themeBtn').setAttribute('aria-label', `Ganti ke tema ${t}`);
+    $('meta[name=theme-color]').content = light ? '#ffffff' : '#1c2230';
+  }
+  function toggleTheme() {
+    const light = document.documentElement.dataset.theme !== 'light';
+    applyTheme(light);
+    try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch { /* tema tetap berlaku sampai halaman ditutup */ }
+  }
+
   // ---------- mulai ----------
+  applyTheme(document.documentElement.dataset.theme === 'light');
   loadDraft();
   applyZoom();
   renderUI();

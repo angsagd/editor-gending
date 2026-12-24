@@ -1,0 +1,10 @@
+---
+# Dijalankan cPanel (Git Version Control -> Deploy HEAD Commit).
+# Hanya menambah dan menimpa berkas; gending yang di-share di data/ tidak disentuh.
+# Berkas baru di folder utama web/ harus ditambahkan ke daftar ini.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/bakpasir/gending
+    - /bin/cp -R web/assets web/data web/download $DEPLOYPATH/
+    - /bin/cp web/share.php web/manifest.webmanifest web/app.js web/style.css web/sw.js $DEPLOYPATH/
+    - /bin/cp web/index.html web/version.json $DEPLOYPATH/

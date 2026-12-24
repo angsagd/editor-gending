@@ -16,7 +16,7 @@ Aplikasi ini bisa dipakai di browser, dipasang sebagai aplikasi (PWA) yang tetap
 
 Isi repositori:
 - `web/`: seluruh aplikasi (HTML, CSS, JS, glyph, dan sampel suara). Tidak perlu build; cukup disajikan lewat server HTTP statis. Fitur Share memerlukan PHP (`share.php`, menyimpan ke `web/data/`).
-- `web/download/`: tempat installer desktop dan `latest.json` saat di-hosting. Folder ini sengaja kosong di repositori.
+- `web/download/`: `latest.json`, yang dibaca menu Download. Installer desktopnya ada di [GitHub Releases](https://github.com/angsagd/editor-gending/releases), bukan di repositori.
 
 ## Lisensi
 

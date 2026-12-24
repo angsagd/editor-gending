@@ -97,7 +97,8 @@ Folder `web/` bisa diunggah apa adanya ke hosting statis mana pun (GitHub Pages,
 - Saat merilis versi baru, naikkan juga nomor di `version.json`, `APP_VERSION` di `app.js`, dan `?v=` pada `style.css` dan `app.js` di `index.html` (nomornya harus sama), serta `VERSION` di `sw.js`. Tanpa `?v=` yang baru, browser bisa memakai `app.js` lama, karena sebagian hosting menyuruhnya menyimpan berkas itu sampai 30 hari. Dengan begitu, **Tentang → Periksa pembaruan** dan pemberitahuan otomatis tahu bahwa ada versi baru. Versi desktop dinomori terpisah: aplikasi desktop memeriksa rilis terbaru di GitHub, jadi versi web boleh naik tanpa rilis desktop.
 
 - Untuk fitur **Share**, hosting harus mendukung **PHP 7.2+** (di hosting statis, tombolnya hanya menampilkan pesan galat):
-  - Unggah `share.php` dan folder `data/` beserta `.htaccess` di dalamnya (berkas tersembunyi). Bila tertinggal, `share.php` membuatnya sendiri.
+  - Unggah `share.php` dan folder `data/` beserta `.htaccess` (berkas tersembunyi) dan `index.php` di dalamnya. Bila tertinggal, `share.php` membuatnya sendiri.
+  - Folder `assets/` (beserta semua subfoldernya), `data/`, dan `download/` berisi `index.php` yang membalas **404**, agar daftar isinya tidak tampil di browser. Sertakan saat mengunggah. Jangan menaruh `index.php` di folder utama, karena bisa menggantikan `index.html`.
   - Folder `data/` harus bisa ditulisi PHP (biasanya izin `755`).
   - **Jangan menghapus atau menimpa folder `data/` di hosting saat mengunggah versi baru**: semua gending yang sudah di-share ada di sana. Cadangkan secara berkala.
   - Di server Nginx, `.htaccess` tidak berlaku; blokir akses langsung ke `/data/` di konfigurasi server.

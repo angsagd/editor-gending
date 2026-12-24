@@ -1,8 +1,11 @@
-# Isi folder ini hanya dibaca lewat ../share.php
-<IfModule mod_authz_core.c>
-  Require all denied
-</IfModule>
-<IfModule !mod_authz_core.c>
-  Order allow,deny
-  Deny from all
-</IfModule>
+# Isi folder ini hanya dibaca lewat ../share.php.
+# Semua berkas ditutup kecuali index.php, yang membalas 404 untuk alamat foldernya.
+<FilesMatch "^(?!index\.php$).+">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

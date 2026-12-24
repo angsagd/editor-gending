@@ -76,6 +76,7 @@ function store(): void {
     if (!is_dir(DATA_DIR) && !@mkdir(DATA_DIR, 0755) && !is_dir(DATA_DIR)) reply(500, ['error' => 'Folder data tidak bisa dibuat di server.']);
     // .htaccess tersembunyi dan mudah tertinggal saat diunggah
     if (!is_file(DATA_DIR . '/.htaccess')) @file_put_contents(DATA_DIR . '/.htaccess', "Require all denied\n");
+    if (!is_file(DATA_DIR . '/index.php')) @file_put_contents(DATA_DIR . '/index.php', "<?php http_response_code(404);\n");
 
     $json = json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     for ($try = 0; $try < 20; $try++) {

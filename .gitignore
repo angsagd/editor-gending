@@ -5,10 +5,12 @@
 # Installer desktop (dibuat dengan desktop/scripts/publish-web.js); folder tetap ada lewat .gitkeep
 /web/download/*
 !/web/download/.gitkeep
+!/web/download/index.php
 
-# Gending yang di-share pengguna (dibuat share.php); hanya .htaccess yang ikut
+# Gending yang di-share pengguna (dibuat share.php); hanya .htaccess dan index.php yang ikut
 /web/data/*
 !/web/data/.htaccess
+!/web/data/index.php
 
 # Berkas sistem
 .DS_Store
